@@ -4,6 +4,13 @@ A standalone Python CLI for saving Apple Music tracks, albums and playlists as
 verified FLAC files. This is the public download integration used by Samery;
 the private Telegram deployment is maintained separately.
 
+## Samery Music Mini App
+
+Samery Music is a public Telegram catalog for the FLAC collection. Browse by
+artist or album, search for a track, and see its artwork and audio details.
+Tracks play in the Mini App and link to their original Telegram posts for
+download. The bot accepts suggestions for songs and albums.
+
 ## What is included
 
 - Track, album and playlist links, with up to 50 items per request.
