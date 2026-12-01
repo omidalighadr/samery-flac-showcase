@@ -49,3 +49,14 @@ and estimates word timing on tracks that provide only line timestamps.
 If the lyrics are ahead of or behind the vocals, open **Adjust timing**.
 **Earlier** and **Later** move the lyrics in 0.1-second steps, and **Reset**
 restores the original timing. The adjustment is saved per track on the device.
+
+## Open a curated playlist
+
+Open **Playlists** under Collection, select a playlist, and tap **Play playlist**
+to hear its tracks in the published order. **Copy link** gives you a shareable
+Telegram link.
+
+The owner can create, edit, reorder, and publish playlists using tracks from
+the public collection. A direct link opens the selected playlist when the
+bot's Main Mini App is configured. Otherwise the link opens the bot chat,
+where **Open playlist** takes you to the selection.
