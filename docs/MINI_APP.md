@@ -60,3 +60,13 @@ The owner can create, edit, reorder, and publish playlists using tracks from
 the public collection. A direct link opens the selected playlist when the
 bot's Main Mini App is configured. Otherwise the link opens the bot chat,
 where **Open playlist** takes you to the selection.
+
+## Follow artists
+
+Open **Following** in the signed-in Mini App, search for an artist, and select
+**Follow**. The bot can then send a message when new tracks by that artist
+appear in the collection. Allow Samery to message you if Telegram prompts
+for permission.
+
+Use **Unfollow** in the Mini App or send `/following` to the bot to manage your
+follows. Notifications are opt-in.
