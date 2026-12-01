@@ -18,3 +18,13 @@ the results.
 track or album in **Favorites**. **Continue listening** takes you back to the
 last saved playback position. Favorites and playback position are saved on
 the device where you use the Mini App.
+
+## Listen or open the original post
+
+Tap **Play** to listen in the Mini App. A track card shows its available
+artwork and audio details, including bit depth and sample rate when known.
+The player streams the FLAC associated with the channel post.
+
+Use **Download in Telegram** to jump to that post and save the file there.
+For a release with a channel link, **Open in Telegram** takes you to the
+associated post.
