@@ -70,3 +70,12 @@ for permission.
 
 Use **Unfollow** in the Mini App or send `/following` to the bot to manage your
 follows. Notifications are opt-in.
+
+## Suggest music
+
+Tap **Suggest music** or send `/suggest` in the bot chat. You can send a track
+or album name, a link, a clip, or an audio attachment. Suggestions go to the
+owner's private inbox.
+
+The owner can answer in the bot or send a link to the public channel post
+when the suggestion is added.
