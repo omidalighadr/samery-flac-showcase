@@ -11,6 +11,9 @@ artist or album, search for a track, and see its artwork and audio details.
 Tracks play in the Mini App and link to their original Telegram posts for
 download. The bot accepts suggestions for songs and albums.
 
+See the [Mini App listener guide](docs/MINI_APP.md) for the playback queue,
+synced lyrics, playlists, artist follows, and album delivery recovery.
+
 ## What is included
 
 - Track, album and playlist links, with up to 50 items per request.
