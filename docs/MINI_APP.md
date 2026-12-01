@@ -79,3 +79,15 @@ owner's private inbox.
 
 The owner can answer in the bot or send a link to the public channel post
 when the suggestion is added.
+
+## Request a new download
+
+The public player and channel links are available from **Collection**.
+**Premium** covers new download requests from Apple Music, YouTube, and
+SoundCloud through the bot. Purchase the annual pass with Telegram Stars.
+Completed requests arrive in your private bot chat.
+
+Album cards show the saved track list and delivery progress. If Telegram
+doesn't confirm a track, check the bot chat and use `/uploads` to report
+whether you received it. **Continue unfinished** resumes the collection and
+skips tracks with confirmed delivery.
