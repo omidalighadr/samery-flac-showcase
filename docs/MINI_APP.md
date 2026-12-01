@@ -28,3 +28,13 @@ The player streams the FLAC associated with the channel post.
 Use **Download in Telegram** to jump to that post and save the file there.
 For a release with a channel link, **Open in Telegram** takes you to the
 associated post.
+
+## Play an album and queue tracks
+
+**Play Album** starts playback in disc and track order. The player stays on
+screen while you browse. Use **Play next** to choose a track to hear next,
+then open **Queue** to move queued tracks up or down or remove them.
+
+Playback returns to the album after the queue finishes. A later album track
+that you have already played through the queue is skipped when the album
+reaches it.
