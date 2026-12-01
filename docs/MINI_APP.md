@@ -38,3 +38,14 @@ then open **Queue** to move queued tracks up or down or remove them.
 Playback returns to the album after the queue finishes. A later album track
 that you have already played through the queue is skipped when the album
 reaches it.
+
+## Read synced lyrics
+
+Open **Lyrics** in the player. When the file contains timed lyrics, the
+active line follows playback. Tap any timed line to jump to its position.
+Word-level highlighting follows embedded word timestamps where available
+and estimates word timing on tracks that provide only line timestamps.
+
+If the lyrics are ahead of or behind the vocals, open **Adjust timing**.
+**Earlier** and **Later** move the lyrics in 0.1-second steps, and **Reset**
+restores the original timing. The adjustment is saved per track on the device.
