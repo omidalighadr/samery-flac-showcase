@@ -21,7 +21,10 @@ the [repository README](../README.md).
 Use **Take Music** for individual tracks and **Albums** to browse tracks grouped by release.
 The Collection search matches song titles, album titles, and artist names.
 Inside a section, use the artist, bit depth, and sample rate filters to narrow
-the results.
+the results. For example, start with an artist name on **Collection**, open a
+matching release, and expand its track list. To compare quality across
+releases, open **Albums**, select an artist, and then choose a sample rate.
+Use **Show more** when the current results page ends.
 
 **Recently added** lists new items in the collection. Tap the heart to save a
 track or album in **Favorites**. **Continue listening** takes you back to the
