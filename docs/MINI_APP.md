@@ -121,9 +121,12 @@ when the suggestion is added.
 The public player and channel links are available from **Collection**.
 **Premium** covers new download requests from Apple Music, YouTube, and
 SoundCloud through the bot. Purchase the annual pass with Telegram Stars.
-Completed requests arrive in your private bot chat.
+The annual pass is a one-time purchase. After Telegram confirms the payment,
+return to **Search** to choose a source or paste a supported link. Check
+**Downloads** for request progress and your private bot chat for delivery.
 
 Album cards show the saved track list and delivery progress. If Telegram
-doesn't confirm a track, check the bot chat and use `/uploads` to report
-whether you received it. **Continue unfinished** resumes the collection and
-skips tracks with confirmed delivery.
+didn't confirm a track, use `/uploads` and check the bot chat for that file.
+Choose **Already received** when you can see it, or **Not received — retry**
+when it is missing. Then choose **Continue unfinished** for the album.
+The bot skips tracks with confirmed delivery.
