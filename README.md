@@ -14,6 +14,9 @@ download. The bot accepts suggestions for songs and albums.
 See the [Mini App listener guide](docs/MINI_APP.md) for the playback queue,
 synced lyrics, playlists, artist follows, and album delivery recovery.
 
+See the [Samery feature overview](docs/FEATURES.md) for the bot, Mini App,
+and optional assistant tools.
+
 ## What is included
 
 - Track, album and playlist links, with up to 50 items per request.
