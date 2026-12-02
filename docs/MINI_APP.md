@@ -72,6 +72,11 @@ If the lyrics are ahead of or behind the vocals, open **Adjust timing**.
 **Earlier** and **Later** move the lyrics in 0.1-second steps, and **Reset**
 restores the original timing. The adjustment is saved per track on the device.
 
+To tune a late line, listen to the start of the vocal phrase and tap **Earlier**
+twice for a 0.2-second shift. Tap the lyric line to replay from its adjusted
+position and check the result. Use **Later** if it moves ahead of the vocals.
+The adjustment can move the text up to five seconds in either direction.
+
 ## Open a curated playlist
 
 Open **Playlists** under Collection, select a playlist, and tap **Play playlist**
