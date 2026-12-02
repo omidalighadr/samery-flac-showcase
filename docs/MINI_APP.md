@@ -56,6 +56,11 @@ Playback returns to the album after the queue finishes. A later album track
 that you have already played through the queue is skipped when the album
 reaches it.
 
+For example, start a three-track album from Track A. While A plays, choose
+**Play next** on Track C. The order becomes **A → C → B**. With several tracks
+queued, open **Queue** to see their current order. Move a track up one position
+with **↑**, move it down with **↓**, or remove it with **×**.
+
 ## Read synced lyrics
 
 Open **Lyrics** in the player. When the file contains timed lyrics, the
