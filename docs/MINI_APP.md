@@ -41,6 +41,11 @@ Use **Download in Telegram** to jump to that post and save the file there.
 For a release with a channel link, **Open in Telegram** takes you to the
 associated post.
 
+An audio label such as `24-bit · 96 kHz` describes the listed audio file's bit
+depth and sample rate. Look for those values on the track card before choosing
+a release. If playback cannot start in the Mini App, use the play control once
+more or open the linked Telegram post.
+
 ## Play an album and queue tracks
 
 **Play Album** starts playback in disc and track order. The player stays on
