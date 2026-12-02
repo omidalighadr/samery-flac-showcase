@@ -7,6 +7,15 @@ The public collection is available without a Premium pass.
 This guide covers the Telegram experience. For the standalone FLAC CLI, see
 the [repository README](../README.md).
 
+## Quick start
+
+| I want to… | Where to go |
+| --- | --- |
+| Find something already published | Use the search field on **Collection** |
+| Start a full release | Open **Albums**, expand a release, and tap **Play Album** |
+| Save a published file | Tap **Download in Telegram** on its track card |
+| Request a new download | Open **Premium**, then use the separate **Search** and **Downloads** tabs with an active pass |
+
 ## Find a release
 
 Use **Take Music** for individual tracks and **Albums** to browse tracks grouped by release.
