@@ -88,6 +88,10 @@ the public collection. A direct link opens the selected playlist when the
 bot's Main Mini App is configured. Otherwise the link opens the bot chat,
 where **Open playlist** takes you to the selection.
 
+A shared link opens the published playlist for the recipient to start with
+**Play playlist**. Edits to the published track order appear under the same
+link. If the owner unpublishes a playlist, its shared link stops opening it.
+
 ## Follow artists
 
 Open **Following** in the signed-in Mini App, search for an artist, and select
