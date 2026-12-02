@@ -110,7 +110,10 @@ Tap **Suggest music** or send `/suggest` in the bot chat. You can send a track
 or album name, a link, a clip, or an audio attachment. Suggestions go to the
 owner's private inbox.
 
-The owner can answer in the bot or send a link to the public channel post
+For a text suggestion, write the song or album title with the artist name.
+You can also send it in one message, such as `/suggest Track title — Artist
+name`. The bot confirms that it saved the suggestion and shows its number.
+The owner can answer privately in the bot or send the public channel link
 when the suggestion is added.
 
 ## Request a new download
