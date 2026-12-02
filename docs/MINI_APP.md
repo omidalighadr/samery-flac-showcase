@@ -100,7 +100,9 @@ appear in the collection. Allow Samery to message you if Telegram prompts
 for permission.
 
 Use **Unfollow** in the Mini App or send `/following` to the bot to manage your
-follows. Notifications are opt-in.
+follows. A new follow starts with future additions. An artist notification
+includes channel links and an **Unfollow artist** button. Use that button
+when you want to stop alerts for that artist from the chat.
 
 ## Suggest music
 
