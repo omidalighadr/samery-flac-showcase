@@ -61,6 +61,17 @@ For example, start a three-track album from Track A. While A plays, choose
 queued, open **Queue** to see their current order. Move a track up one position
 with **↑**, move it down with **↓**, or remove it with **×**.
 
+## Preview mood collections
+
+Find **Moods** below **Soundtracks** on the Collection page. Its four illustrated
+sets are **Energy** for higher-tempo listening, **Focus** for instrumental work
+sessions, **Night** for late listening, and **Solitude** for quieter tracks.
+
+During the preview, a dark **Coming soon.** overlay keeps the covers visible
+while the tiles are disabled for taps, clicks, and keyboard activation. When
+Moods opens, select a set to see its track list and use **Play all** to play
+it in order. The sets use FLAC tracks already available in the public collection.
+
 ## Read synced lyrics
 
 Open **Lyrics** in the player. When the file contains timed lyrics, the
