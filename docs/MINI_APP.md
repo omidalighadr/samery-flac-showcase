@@ -176,6 +176,18 @@ The annual pass is a one-time purchase. After Telegram confirms the payment,
 return to **Search** to choose a source or paste a supported link. Check
 **Downloads** for request progress and your private bot chat for delivery.
 
+## Receive a Samery Premium gift
+
+A gift activates a 360-day Samery Premium pass. The recipient does not
+have to pay or accept an invoice. Open **Premium** in the Mini App to
+check your access and use the download features.
+
+The owner sends a gift from the private bot chat with
+**More → 💎 Gift Premium** by entering the recipient’s numeric Telegram ID.
+Samery confirms delivery status to the owner and sends the recipient a
+private gift message. If the recipient has not started the bot yet, open
+the Samery bot chat and tap **Start** to receive the pending notification.
+
 ## Check progress and resume an album
 
 Send `/downloadstatus` in the Samery bot chat for a status card at the bottom
