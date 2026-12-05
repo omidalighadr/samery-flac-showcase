@@ -15,6 +15,7 @@ the [repository README](../README.md).
 | Start a full release | Open **Albums**, expand a release, and tap **Play Album** |
 | Save a published file | Tap **Download in Telegram** on its track card |
 | Request a new download | Open **Premium**, then use the separate **Search** and **Downloads** tabs with an active pass |
+| Check a running download | Tap **Download Status** in the bot chat or send `/downloadstatus` |
 
 ## Find a release
 
@@ -174,6 +175,18 @@ SoundCloud through the bot. Purchase the annual pass with Telegram Stars.
 The annual pass is a one-time purchase. After Telegram confirms the payment,
 return to **Search** to choose a source or paste a supported link. Check
 **Downloads** for request progress and your private bot chat for delivery.
+
+## Check progress and resume an album
+
+Send `/downloadstatus` in the Samery bot chat for a status card at the bottom
+of the conversation. You can also tap **Download Status** when it appears beside **More** on the
+chat keyboard. Where the private menu is available, `/menu` refreshes its buttons.
+
+The card shows the queue and, for an active Apple Music download, the current
+step. During an album, look for the track's position, such as **6/14**, along
+with the stage and time spent in that step. Tap **Refresh** to update the same
+card. When the queue is empty, the card can show the latest recorded result
+or a saved album's status.
 
 Album cards show the saved track list and delivery progress. If Telegram
 didn't confirm a track, use `/uploads` and check the bot chat for that file.
