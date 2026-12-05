@@ -159,6 +159,13 @@ name`. The bot confirms that it saved the suggestion and shows its number.
 The owner can answer privately in the bot or send the public channel link
 when the suggestion is added.
 
+Open **Collection → My suggestions** in the signed-in Mini App to check
+your submissions. **Awaiting review** means Samery has saved the request.
+**Waiting for release** means the owner has set it to be followed until it
+appears. **Replied in Telegram** means the owner sent a reply in the bot chat.
+When an entry says **Added to Samery**, use **Open in Telegram** to jump to
+the published release.
+
 ## Request a new download
 
 The public player and channel links are available from **Collection**.
