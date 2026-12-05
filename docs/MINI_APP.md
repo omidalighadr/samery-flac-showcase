@@ -193,3 +193,15 @@ didn't confirm a track, use `/uploads` and check the bot chat for that file.
 Choose **Already received** when you can see it, or **Not received — retry**
 when it is missing. Then choose **Continue unfinished** for the album.
 The bot skips tracks with confirmed delivery.
+
+## Add a finished album to a collection
+
+In the owner's private bot chat, wait for the full album download to finish.
+Tap **Add All Album Tracks to Collection**, then choose the mood, film, or TV
+series. Samery prepares any required channel posts before opening the
+collection chooser. Every selected track needs a confirmed channel post.
+
+If the album has already been published through **Add Album to Mini App**, its
+confirmation card also offers the bulk collection button. New entries follow
+the album order. If a track is already in the destination, Samery keeps that
+entry and reports how many tracks were added.
