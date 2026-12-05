@@ -61,6 +61,18 @@ For example, start a three-track album from Track A. While A plays, choose
 queued, open **Queue** to see their current order. Move a track up one position
 with **↑**, move it down with **↓**, or remove it with **×**.
 
+## Discover tracks with Radio and Versions
+
+On a track card, tap **Start radio** to begin with that track and queue a
+session of up to 25 tracks from the Samery collection. Open **Queue** to see
+the radio order, or tap a track in that list to jump to it. Tracks queued
+manually with **Play next** take priority before the radio resumes.
+
+When Samery has multiple catalog entries for a song, **Versions** lets you
+compare releases side by side. Check the release title, bit depth, sample rate,
+and file size where available. Play the version you want or open its Telegram
+post from the same card.
+
 ## Preview mood collections
 
 Find **Moods** below **Soundtracks** on the Collection page. Its four illustrated
