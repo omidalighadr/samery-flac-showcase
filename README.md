@@ -39,7 +39,7 @@ catalog duration cannot establish completeness against the original recording.
 
 ## Get Samery FLAC Showcase
 
-For a numbered version, start with the [v0.2.0 release](https://github.com/omidalighadr/samery-flac-showcase/releases/tag/v0.2.0) and select **Source code (zip)**. Follow the [setup guide](docs/SETUP.md) or try the offline demo below.
+For a numbered version, start with the [latest release](https://github.com/omidalighadr/samery-flac-showcase/releases/latest) and select **Source code (zip)**. Follow the [setup guide](docs/SETUP.md) or try the offline demo below.
 
 To work with the latest source on `main`:
 
