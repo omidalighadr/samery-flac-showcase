@@ -28,8 +28,8 @@ Use **Show more** when the current results page ends.
 
 **Recently added** lists new items in the collection. Tap the heart to save a
 track or album in **Favorites**. **Continue listening** takes you back to the
-last saved playback position. Favorites and playback position are saved on
-the device where you use the Mini App.
+last saved playback position. In the signed-in Mini App, favorites and
+playback position can sync across devices.
 
 ## Listen or open the original post
 
@@ -93,12 +93,21 @@ and estimates word timing on tracks that provide only line timestamps.
 
 If the lyrics are ahead of or behind the vocals, open **Adjust timing**.
 **Earlier** and **Later** move the lyrics in 0.1-second steps, and **Reset**
-restores the original timing. The adjustment is saved per track on the device.
+restores the original timing. Samery saves each adjustment for that track and
+syncs new adjustments in the signed-in Mini App.
 
 To tune a late line, listen to the start of the vocal phrase and tap **Earlier**
 twice for a 0.2-second shift. Tap the lyric line to replay from its adjusted
 position and check the result. Use **Later** if it moves ahead of the vocals.
 The adjustment can move the text up to five seconds in either direction.
+
+## Save a moment in a track
+
+Tap **Bookmark** in the player while a track is open to save the current
+playback position. Go to **Collection → Bookmarks** and use **Play from** beside
+the saved timestamp to return to that moment. You can remove a timestamp
+from the same list. Bookmarks saved while signed in are available on your
+other devices.
 
 ## Open a curated playlist
 
@@ -114,6 +123,17 @@ where **Open playlist** takes you to the selection.
 A shared link opens the published playlist for the recipient to start with
 **Play playlist**. Edits to the published track order appear under the same
 link. If the owner unpublishes a playlist, its shared link stops opening it.
+
+## Build a playlist with someone
+
+Go to **Playlists → My playlists** and open a playlist you own. Tap
+**Invite a collaborator** to copy an invitation. The recipient opens the link
+in Telegram and taps **Join playlist**. The playlist appears under **My playlists**.
+
+A collaborator can find and add tracks from the public collection. The
+owner controls the name and order and can use **Stop collaboration** to revoke
+the invitation and remove collaborator access. Use **Copy link** for a
+listening link when ordinary link sharing is enabled.
 
 ## Follow artists
 
