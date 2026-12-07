@@ -67,6 +67,24 @@ requirements.
 Verified tone.flac: 16-bit, 44100 Hz. PCM matches.
 ```
 
+## Samery Doctor demo
+
+See how Samery reports a request across Telegram connectivity, source lookup,
+media download, and Telegram delivery. The demo uses built-in synthetic
+requests and runs offline with Python 3 and no dependencies.
+
+```sh
+python3 examples/download_diagnostics.py --case delivery-unconfirmed
+python3 examples/download_diagnostics.py --case lookup-timeout --json
+```
+
+In the first example, the file was prepared and the delivery receipt is
+missing. Check the Telegram chat or `/uploads` before retrying to avoid
+sending a duplicate. In the second example, the request stopped while
+looking up the source, before download or delivery.
+
+Run `python3 examples/download_diagnostics.py --help` to see all five cases.
+
 ## Live downloads
 
 Follow the [setup guide](docs/SETUP.md) and use your own active Apple Music
