@@ -83,7 +83,13 @@ missing. Check the Telegram chat or `/uploads` before retrying to avoid
 sending a duplicate. In the second example, the request stopped while
 looking up the source, before download or delivery.
 
-Run `python3 examples/download_diagnostics.py --help` to see all five cases.
+Use `--all` to run the five cases together, from connection failure to
+confirmed delivery. With `--json`, a single case returns an object and
+`--all` returns an array in stage order.
+
+```sh
+python3 examples/download_diagnostics.py --all --json
+```
 
 ## Live downloads
 

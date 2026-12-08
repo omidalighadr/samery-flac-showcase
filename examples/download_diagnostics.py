@@ -42,19 +42,26 @@ def report(scenario):
     }
 
 
+def render(result):
+    lines = [f"Samery Doctor · Synthetic demo · {result['scenario']}"]
+    lines.extend(f"{finding['stage']}: {finding['status']}" for finding in result["findings"])
+    lines.append(result["next_step"])
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=SCENARIOS, default="delivery-unconfirmed")
-    parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--case", choices=SCENARIOS, help="run a single case (default: delivery-unconfirmed)")
+    selection.add_argument("--all", action="store_true", help="run all five cases in stage order")
+    parser.add_argument("--json", action="store_true", help="print a JSON object or an array with --all")
     args = parser.parse_args()
-    result = report(args.case)
+    scenarios = SCENARIOS if args.all else (args.case or "delivery-unconfirmed",)
+    results = [report(scenario) for scenario in scenarios]
     if args.json:
-        print(json.dumps(result, indent=2))
-        return
-    print(f"Samery Doctor · Synthetic demo · {result['scenario']}")
-    for finding in result["findings"]:
-        print(f"{finding['stage']}: {finding['status']}")
-    print(result["next_step"])
+        print(json.dumps(results if args.all else results[0], indent=2))
+    else:
+        print("\n\n".join(render(result) for result in results))
 
 
 if __name__ == "__main__":
