@@ -74,6 +74,14 @@ supports hard links, or download to a local folder before copying elsewhere.
 | A download ends with `Download incomplete` | Read any hint printed above the summary, then check the saved-file count and the reported `.samery-*` directory. Completed files already saved in the output folder are preserved. |
 | A track fails duration or full-decode checks | Retry after checking your network and compatible service. The worker does not emit that output as a successfully verified track. |
 
+### Retry after a partially saved album
+
+Record the saved filenames before retrying. Completed FLAC files already in
+the output directory remain usable. The CLI does not maintain a persistent
+resume queue. Rerunning the whole album can produce numbered copies for
+names already in the output directory. To fetch specific missing tracks,
+send their track links individually.
+
 ## Verify without an account
 
 ```sh
