@@ -52,6 +52,12 @@ python apple_music/download.py 'https://music.apple.com/us/album/in-rainbows/110
 python apple_music/download.py 'https://music.apple.com/us/playlist/ennio-morricone-essentials/pl.dd4d7ac6f8fa4c098843ce267b3328cd' --limit 5 --output downloads
 ```
 
+### Distinguish a track from its parent album
+
+An album link with `?i=TRACK_ID` refers to a particular track within the
+album. Keep that ID when you want only the track. Use the album's own link
+without the track parameter when you want the complete album.
+
 ## Troubleshooting
 
 | Symptom | Check |
