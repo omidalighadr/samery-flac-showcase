@@ -90,6 +90,14 @@ python -m unittest discover -s apple_music/tests -p 'test_*.py' -v
 ```
 
 
+### Read the two offline demos correctly
+
+The FLAC demo creates and converts a tone and compares decoded samples.
+Samery Doctor simulates request states from connection to delivery.
+Passing either demo shows that its offline example works without live
+account access. Use both when checking a change that touches documentation
+for audio verification and Telegram delivery status.
+
 ## Catalog helper
 
 The worker can list catalog entries without downloading audio. This still uses
