@@ -130,8 +130,9 @@ def run(worker, url, destination, limit, *, lyrics=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
-    parser.add_argument("--output", type=Path, default=Path("downloads"))
-    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--output", type=Path, default=Path("downloads"),
+                        help="destination directory (default: downloads)")
+    parser.add_argument("--limit", type=int, default=50, help="maximum tracks, from 1 to 50")
     parser.add_argument("--lyrics", action="store_true", help="request available synchronized lyrics")
     args = parser.parse_args(argv)
     try:
