@@ -85,7 +85,9 @@ looking up the source, before download or delivery.
 
 Use `--all` to run the five cases together, from connection failure to
 confirmed delivery. With `--json`, a single case returns an object and
-`--all` returns an array in stage order.
+`--all` returns an array in stage order. Repeat `--case` to select a subset
+in the order you want. Use `--list-cases` to list names without generating
+reports. Add `--json` for an array of names.
 
 ```sh
 python3 examples/download_diagnostics.py --all --json
