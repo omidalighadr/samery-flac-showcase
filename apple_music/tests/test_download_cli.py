@@ -31,6 +31,11 @@ class DownloadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             download.catalog_url("https://music.apple.com.example.org/us/song/45")
 
+    def test_multiple_track_ids_make_album_track_links_ambiguous(self):
+        for suffix in ("&i=46", "&i="):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "more than one track ID"):
+                download.catalog_url(URL + suffix)
+
     def test_saved_track_survives_ack_and_existing_file_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

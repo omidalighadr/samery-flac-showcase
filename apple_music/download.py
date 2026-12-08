@@ -31,7 +31,10 @@ def catalog_url(value):
         r"/[a-zA-Z]{2}/(?:album|song|playlist)/(?:[^/]+/)?(?:[0-9]+|pl\.[\w-]+)", parts.path
     ):
         raise ValueError("Expected an Apple Music song, album or playlist URL.")
-    song = parse_qs(parts.query).get("i", [""])[0]
+    track_ids = parse_qs(parts.query, keep_blank_values=True).get("i", [])
+    if len(track_ids) > 1:
+        raise ValueError("The link contains more than one track ID.")
+    song = track_ids[0] if track_ids else ""
     if song and ("/album/" not in parts.path or not song.isascii() or not song.isdigit()):
         raise ValueError("Invalid track ID.")
     return urlunsplit(("https", "music.apple.com", parts.path, f"i={song}" if song else "", ""))
