@@ -58,6 +58,13 @@ An album link with `?i=TRACK_ID` refers to a particular track within the
 album. Keep that ID when you want only the track. Use the album's own link
 without the track parameter when you want the complete album.
 
+### Choose a destination before downloading
+
+Use `--output` to put an album in its own folder. The CLI uses a temporary
+directory inside the destination, allowing completed tracks to be linked
+into place without replacing existing files. Choose a filesystem that
+supports hard links, or download to a local folder before copying elsewhere.
+
 ## Troubleshooting
 
 | Symptom | Check |
