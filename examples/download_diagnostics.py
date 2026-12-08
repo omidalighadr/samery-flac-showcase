@@ -55,8 +55,12 @@ def main():
     selection.add_argument("--case", action="append", choices=SCENARIOS,
                            help="run a selected case; repeat to run more than one")
     selection.add_argument("--all", action="store_true", help="run all five cases in stage order")
+    selection.add_argument("--list-cases", action="store_true", help="list available case names")
     parser.add_argument("--json", action="store_true", help="print JSON; several cases are returned as an array")
     args = parser.parse_args()
+    if args.list_cases:
+        print(json.dumps(list(SCENARIOS)) if args.json else "\n".join(SCENARIOS))
+        return
     scenarios = SCENARIOS if args.all else args.case or ["delivery-unconfirmed"]
     results = [report(scenario) for scenario in scenarios]
     if args.json:

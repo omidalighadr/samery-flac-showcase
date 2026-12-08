@@ -53,6 +53,14 @@ class DownloadDiagnosticsDemoTests(unittest.TestCase):
         reports = json.loads(completed.stdout)
         self.assertEqual([report["scenario"] for report in reports], ["delivered", "lookup-timeout"])
 
+    def test_scenario_names_can_be_listed_as_json(self):
+        completed = self.run_demo("--list-cases", "--json")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        names = json.loads(completed.stdout)
+        self.assertEqual(len(names), 5)
+        self.assertIn("delivery-unconfirmed", names)
+        self.assertTrue(all(isinstance(name, str) for name in names))
+
     def test_batch_text_keeps_each_report_separate(self):
         completed = self.run_demo("--all")
         self.assertEqual(completed.returncode, 0, completed.stderr)
