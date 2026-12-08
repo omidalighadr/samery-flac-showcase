@@ -17,6 +17,13 @@ the [repository README](../README.md).
 | Request a new download | Open **Premium**, then use the separate **Search** and **Downloads** tabs with an active pass |
 | Check a running download | Tap **Download Status** in the bot chat or send `/downloadstatus` |
 
+### Check an album that arrives in separate messages
+
+Use **Download Status** in the bot chat to check active work. A track already
+visible and playable in Telegram can be available while another track in the
+same album is still pending. If a delivery is reported as unconfirmed, check
+the chat before requesting a second copy.
+
 ## Find a release
 
 Use **Take Music** for individual tracks and **Albums** to browse tracks grouped by release.
