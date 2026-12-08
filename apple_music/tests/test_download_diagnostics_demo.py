@@ -47,6 +47,12 @@ class DownloadDiagnosticsDemoTests(unittest.TestCase):
         self.assertEqual(report["scenario"], "lookup-timeout")
         self.assertEqual(report["findings"][1]["status"], "timed out")
 
+    def test_repeated_case_runs_only_selected_cases_in_order(self):
+        completed = self.run_demo("--case", "delivered", "--case", "lookup-timeout", "--json")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        reports = json.loads(completed.stdout)
+        self.assertEqual([report["scenario"] for report in reports], ["delivered", "lookup-timeout"])
+
     def test_batch_text_keeps_each_report_separate(self):
         completed = self.run_demo("--all")
         self.assertEqual(completed.returncode, 0, completed.stderr)

@@ -52,14 +52,15 @@ def render(result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--case", choices=SCENARIOS, help="run a single case (default: delivery-unconfirmed)")
+    selection.add_argument("--case", action="append", choices=SCENARIOS,
+                           help="run a selected case; repeat to run more than one")
     selection.add_argument("--all", action="store_true", help="run all five cases in stage order")
-    parser.add_argument("--json", action="store_true", help="print a JSON object or an array with --all")
+    parser.add_argument("--json", action="store_true", help="print JSON; several cases are returned as an array")
     args = parser.parse_args()
-    scenarios = SCENARIOS if args.all else (args.case or "delivery-unconfirmed",)
+    scenarios = SCENARIOS if args.all else args.case or ["delivery-unconfirmed"]
     results = [report(scenario) for scenario in scenarios]
     if args.json:
-        print(json.dumps(results if args.all else results[0], indent=2))
+        print(json.dumps(results if len(results) > 1 else results[0], indent=2))
     else:
         print("\n\n".join(render(result) for result in results))
 
