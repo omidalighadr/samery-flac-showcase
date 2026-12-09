@@ -39,6 +39,16 @@ python apple_music/download.py "$APPLE_MUSIC_LINK" --output downloads
 
 Set `APPLE_MUSIC_LINK` to a song, album or playlist link. The CLI processes up to 50 items per request and saves each finished FLAC before acknowledging it to the worker. Whole-album output uses disc/track prefixes and metadata-based artist/title filenames. Existing files with matching names are preserved. Add `--lyrics` to request available synchronized lyrics for embedding; separate lyric sidecars are not exported by this CLI. If an operation fails, inspect the hidden `.samery-*` folder inside the selected output directory for unfinished files.
 
+### Check a link without starting a download
+
+The CLI on `main` can validate a link and print its normalized form without
+any session settings. It removes tracking parameters and keeps the selected
+track ID from an album link.
+
+```sh
+python apple_music/download.py --check-link "$APPLE_MUSIC_LINK"
+```
+
 ### Example links
 
 ```sh
