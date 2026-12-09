@@ -46,6 +46,12 @@ class DownloadTests(unittest.TestCase):
             with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "more than one track ID"):
                 download.catalog_url(URL + suffix)
 
+    def test_album_slug_on_a_song_url_does_not_allow_an_album_track_id(self):
+        song = "https://music.apple.com/us/song/album/42"
+        self.assertEqual(download.catalog_url(song), song)
+        with self.assertRaisesRegex(ValueError, "Invalid track ID"):
+            download.catalog_url(song + "?i=45")
+
     def test_saved_track_survives_ack_and_existing_file_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

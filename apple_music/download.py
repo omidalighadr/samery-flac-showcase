@@ -27,15 +27,18 @@ ERROR_HINTS = {
 
 def catalog_url(value):
     parts = urlsplit(value)
-    if parts.scheme != "https" or parts.netloc.lower() != "music.apple.com" or not re.fullmatch(
-        r"/[a-zA-Z]{2}/(?:album|song|playlist)/(?:[^/]+/)?(?:[0-9]+|pl\.[\w-]+)", parts.path
-    ):
+    match = re.fullmatch(
+        r"/[a-zA-Z]{2}/(album|song|playlist)/(?:[^/]+/)?(?:[0-9]+|pl\.[\w-]+)",
+        parts.path,
+    )
+    if parts.scheme != "https" or parts.netloc.lower() != "music.apple.com" or not match:
         raise ValueError("Expected an Apple Music song, album or playlist URL.")
+    kind = match.group(1)
     track_ids = parse_qs(parts.query, keep_blank_values=True).get("i", [])
     if len(track_ids) > 1:
         raise ValueError("The link contains more than one track ID.")
     song = track_ids[0] if track_ids else ""
-    if song and ("/album/" not in parts.path or not song.isascii() or not song.isdigit()):
+    if song and (kind != "album" or not song.isascii() or not song.isdigit()):
         raise ValueError("Invalid track ID.")
     return urlunsplit(("https", "music.apple.com", parts.path, f"i={song}" if song else "", ""))
 
@@ -72,7 +75,8 @@ def run(worker, url, destination, limit, *, lyrics=False):
            "--limit", str(limit), "--codec", "flac"]
     if lyrics:
         cmd.append("--lyrics")
-    ordered = "/album/" in urlsplit(url).path and not parse_qs(urlsplit(url).query).get("i")
+    parts = urlsplit(url)
+    ordered = re.match(r"^/[^/]+/album/", parts.path) is not None and not parse_qs(parts.query).get("i")
     cmd.extend(["--cookies", os.environ["APPLE_MUSIC_COOKIES"],
                 "--wrapper", os.environ["APPLE_MUSIC_WRAPPER_URL"]])
     for option, env in (
