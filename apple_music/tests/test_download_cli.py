@@ -31,6 +31,16 @@ class DownloadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             download.catalog_url("https://music.apple.com.example.org/us/song/45")
 
+    def test_check_link_does_not_need_credentials_or_a_download_worker(self):
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(download, "run") as worker,
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            self.assertEqual(download.main([URL + "&tracking=1", "--check-link"]), 0)
+        worker.assert_not_called()
+        self.assertEqual(output.getvalue(), URL + "\n")
+
     def test_multiple_track_ids_make_album_track_links_ambiguous(self):
         for suffix in ("&i=46", "&i="):
             with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "more than one track ID"):

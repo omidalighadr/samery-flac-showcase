@@ -133,10 +133,14 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=Path("downloads"),
                         help="destination directory (default: downloads)")
     parser.add_argument("--limit", type=int, default=50, help="maximum tracks, from 1 to 50")
+    parser.add_argument("--check-link", action="store_true", help="print the normalized URL without downloading")
     parser.add_argument("--lyrics", action="store_true", help="request available synchronized lyrics")
     args = parser.parse_args(argv)
     try:
         url = catalog_url(args.url)
+        if args.check_link:
+            print(url)
+            return 0
         if not 1 <= args.limit <= 50:
             raise ValueError("Limit must be between 1 and 50.")
         if not Path(os.environ.get("APPLE_MUSIC_COOKIES", "")).is_file() or not os.environ.get("APPLE_MUSIC_WRAPPER_URL", "").strip():
