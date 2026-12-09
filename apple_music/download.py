@@ -1,5 +1,6 @@
 """Save verified Apple Music FLAC files locally using the bundled worker."""
 import argparse
+from contextlib import suppress
 import json
 import os
 from pathlib import Path
@@ -99,10 +100,18 @@ def run(worker, url, destination, limit, *, lyrics=False):
                 kind = event.get("event")
                 if kind == "track":
                     target = save_track(event, work, destination, ordered=ordered)
-                    process.stdin.write("saved\n")
-                    process.stdin.flush()
                     confirmed += 1
                     print(f"Saved: {target.name!r}", flush=True)
+                    try:
+                        process.stdin.write("saved\n")
+                        process.stdin.flush()
+                    except BrokenPipeError:
+                        error = True
+                        with suppress(BrokenPipeError):
+                            process.stdin.close()
+                        if process.poll() is None:
+                            process.kill()
+                        break
                 elif kind == "done":
                     done = event
                 elif kind in ("error", "track_error"):

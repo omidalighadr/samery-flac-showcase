@@ -65,6 +65,25 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual((root / "Track (2).flac").read_bytes(), b"fixture")
             self.assertFalse(list(root.glob(".samery-*")))
 
+    def test_worker_closing_ack_pipe_keeps_the_saved_track_and_reports_partial_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            worker = root / "worker.py"
+            program = WORKER.split("if sys.stdin.readline()", 1)[0].replace(
+                "import argparse, json, sys",
+                "import argparse, json, os, sys\nos.close(0)",
+            )
+            worker.write_text(program)
+            with (
+                patch.dict(os.environ, APPLE_MUSIC_COOKIES="test", APPLE_MUSIC_WRAPPER_URL="test"),
+                contextlib.redirect_stdout(io.StringIO()) as output,
+                contextlib.redirect_stderr(io.StringIO()) as errors,
+            ):
+                self.assertEqual(download.run(worker, URL, root, 2), 1)
+            self.assertEqual((root / "Track.flac").read_bytes(), b"fixture")
+            self.assertIn("Saved: 'Track.flac'", output.getvalue())
+            self.assertIn("Download incomplete. Saved 1 file(s).", errors.getvalue())
+
     def test_album_filenames_use_tags_and_disc_track_numbers(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
