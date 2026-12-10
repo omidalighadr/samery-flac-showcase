@@ -95,9 +95,13 @@ def run(worker, url, destination, limit, *, lyrics=False):
                 try:
                     event = json.loads(line)
                 except ValueError:
-                    raise ValueError("Invalid worker response.") from None
+                    event = None
                 if not isinstance(event, dict):
-                    raise ValueError("Invalid worker response.")
+                    print("Invalid worker response.", file=sys.stderr)
+                    error = True
+                    if process.poll() is None:
+                        process.kill()
+                    break
                 kind = event.get("event")
                 if kind == "track":
                     target = save_track(event, work, destination, ordered=ordered)

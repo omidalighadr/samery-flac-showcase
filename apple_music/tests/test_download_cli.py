@@ -79,6 +79,22 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual((root / "Track (2).flac").read_bytes(), b"fixture")
             self.assertFalse(list(root.glob(".samery-*")))
 
+    def test_invalid_worker_response_reports_tracks_already_saved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            worker = root / "worker.py"
+            worker.write_text(WORKER + "\nprint('private text, not a JSON event', flush=True)\n")
+            with (
+                patch.dict(os.environ, APPLE_MUSIC_COOKIES="test", APPLE_MUSIC_WRAPPER_URL="test"),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()) as errors,
+            ):
+                self.assertEqual(download.run(worker, URL, root, 2), 1)
+            self.assertEqual((root / "Track.flac").read_bytes(), b"fixture")
+            self.assertIn("Invalid worker response.", errors.getvalue())
+            self.assertIn("Download incomplete. Saved 1 file(s).", errors.getvalue())
+            self.assertNotIn("private text", errors.getvalue())
+
     def test_worker_closing_ack_pipe_keeps_the_saved_track_and_reports_partial_result(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
