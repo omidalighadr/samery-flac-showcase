@@ -47,38 +47,31 @@ async def fetch(url: str, **kwargs) -> httpx.Response:
     raise AppleSessionError("network")
 
 
-def resilient_api(api_type):
-    """Keep gamdl's account/media API; replace only its short-lived login HTTP calls."""
+async def get_token() -> str:
+    home = await fetch(HOME)
+    asset = re.search(r'/(assets/index[~-][^/"\s]+\.js)', home.text)
+    if not asset:
+        raise AppleSessionError("apple_page_changed")
+    script = await fetch(urljoin(HOME, "/" + asset.group(1)))
+    token = re.search(
+        r'"(eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"', script.text
+    )
+    if not token:
+        raise AppleSessionError("apple_page_changed")
+    return token.group(1)
 
-    class ResilientAppleMusicApi(api_type):
-        @staticmethod
-        async def get_token():
-            home = await fetch(HOME)
-            asset = re.search(r'/(assets/index[~-][^/"\s]+\.js)', home.text)
-            if not asset:
-                raise AppleSessionError("apple_page_changed")
-            script = await fetch(urljoin(HOME, "/" + asset.group(1)))
-            token = re.search(
-                r'"(eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"', script.text
-            )
-            if not token:
-                raise AppleSessionError("apple_page_changed")
-            return token.group(1)
 
-        @staticmethod
-        async def get_account_info(token, media_user_token, meta="subscription"):
-            response = await fetch(
-                ACCOUNT,
-                params={"meta": meta},
-                headers={
-                    "authorization": f"Bearer {token}",
-                    "origin": HOME,
-                    "cookie": f"media-user-token={media_user_token}",
-                },
-            )
-            try:
-                return response.json()
-            except ValueError:
-                raise AppleSessionError("apple_response") from None
-
-    return ResilientAppleMusicApi
+async def get_account_info(token: str, media_user_token: str) -> dict:
+    response = await fetch(
+        ACCOUNT,
+        params={"meta": "subscription"},
+        headers={
+            "authorization": f"Bearer {token}",
+            "origin": HOME,
+            "cookie": f"media-user-token={media_user_token}",
+        },
+    )
+    try:
+        return response.json()
+    except ValueError:
+        raise AppleSessionError("apple_response") from None
