@@ -43,7 +43,8 @@ Set `APPLE_MUSIC_LINK` to a song, album or playlist link. The CLI processes up t
 
 The CLI on `main` can validate a link and print its normalized form without
 any session settings. It removes tracking parameters and keeps the selected
-track ID from an album link.
+track ID from an album link. Remove an empty track parameter if you meant
+to download the whole album.
 
 ```sh
 python apple_music/download.py --check-link "$APPLE_MUSIC_LINK"

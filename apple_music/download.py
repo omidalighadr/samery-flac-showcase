@@ -39,7 +39,7 @@ def catalog_url(value):
     if len(track_ids) > 1:
         raise ValueError("The link contains more than one track ID.")
     song = track_ids[0] if track_ids else ""
-    if song and (kind != "album" or not song.isascii() or not song.isdigit()):
+    if track_ids and (kind != "album" or not song.isascii() or not song.isdigit()):
         raise ValueError("Invalid track ID.")
     return urlunsplit(("https", "music.apple.com", parts.path, f"i={song}" if song else "", ""))
 
