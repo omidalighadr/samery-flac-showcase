@@ -295,7 +295,7 @@ async def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="samery-flac", description=__doc__)
-    parser.add_argument("--version", action="version", version="Samery FLAC 0.2.0")
+    parser.add_argument("--version", action="version", version="Samery FLAC 0.3.0")
     parser.add_argument("--cookies", default=os.environ.get("SAMERY_APPLE_COOKIES"), help="Local Netscape cookie file")
     parser.add_argument("--playlist-port", type=int, default=20020, help="Local media service playlist port")
     parser.add_argument("--sample-port", type=int, default=10020, help="Local media service sample port")

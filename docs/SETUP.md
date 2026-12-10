@@ -1,6 +1,19 @@
 # Samery FLAC setup
 
-Install the package from the [repository root](../README.md) with Python 3.12 or newer. Confirm that `ffmpeg -version` and `ffprobe -version` both work.
+Install the package with Python 3.12 or newer. Confirm that `ffmpeg -version` and `ffprobe -version` both work.
+
+## Install from a release
+
+Download a source archive from [GitHub Releases](https://github.com/omidalighadr/samery-flac-showcase/releases), extract it, and open a terminal in the folder containing `pyproject.toml`.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+samery-flac --version
+```
+
+The command reports the version in the archive. To install from the latest repository source, see the [README](../README.md#installation).
 
 ## Apple Music session and local service
 

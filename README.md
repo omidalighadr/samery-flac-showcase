@@ -47,6 +47,8 @@ Every delivered file size matched the corresponding FLAC on disk. [Read the veri
 
 ## Installation
 
+For a versioned download, get the source archive from [GitHub Releases](https://github.com/omidalighadr/samery-flac-showcase/releases). Extract it, open a terminal in the extracted folder, and start with the virtual environment commands below. To install from the repository instead, use all the commands.
+
 ```sh
 git clone https://github.com/omidalighadr/samery-flac-showcase.git
 cd samery-flac-showcase

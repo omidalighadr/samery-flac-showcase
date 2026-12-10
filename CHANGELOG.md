@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-12-10
+
+- Published the standalone Samery Apple Music engine as a versioned source release.
+- Added release archive installation instructions and linked the live FLAC verification report.
+
 ## Repository documentation — 2026-12-10
 
 - Recorded live FLAC delivery for a song, a complete album, and a complete playlist.
