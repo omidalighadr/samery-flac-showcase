@@ -1,5 +1,10 @@
 # Changelog
 
+## Repository documentation — 2026-12-10
+
+- Recorded live FLAC delivery for a song, a complete album, and a complete playlist.
+- Updated the repository overview and setup links for the Apple Music downloader.
+
 ## 0.2.0 — 2026-12-10
 
 - Added the installable `samery-flac` CLI and a standalone Python worker for songs, albums, and playlists.
