@@ -66,6 +66,8 @@ def save_track(event, work, destination, *, ordered=False):
 
 
 def run(worker, url, destination, limit, *, lyrics=False):
+    cookies = os.environ["APPLE_MUSIC_COOKIES"]
+    wrapper = os.environ["APPLE_MUSIC_WRAPPER_URL"]
     destination = destination.resolve()
     work = Path(tempfile.mkdtemp(prefix=".samery-", dir=destination)).resolve()
     confirmed = 0
@@ -78,8 +80,7 @@ def run(worker, url, destination, limit, *, lyrics=False):
         cmd.append("--lyrics")
     parts = urlsplit(url)
     ordered = re.match(r"^/[^/]+/album/", parts.path) is not None and not parse_qs(parts.query).get("i")
-    cmd.extend(["--cookies", os.environ["APPLE_MUSIC_COOKIES"],
-                "--wrapper", os.environ["APPLE_MUSIC_WRAPPER_URL"]])
+    cmd.extend(["--cookies", cookies, "--wrapper", wrapper])
     for option, env in (
         ("--wrapper-backend", "APPLE_MUSIC_WRAPPER_BACKEND"),
         ("--decrypt-host", "APPLE_MUSIC_DECRYPT_HOST"),

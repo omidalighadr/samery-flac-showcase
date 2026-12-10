@@ -58,6 +58,14 @@ class DownloadTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid track ID"):
             download.catalog_url(song + "?i=45")
 
+    def test_missing_worker_settings_leave_no_work_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.dict(os.environ, {"APPLE_MUSIC_COOKIES": "test"}, clear=True):
+                with self.assertRaisesRegex(KeyError, "APPLE_MUSIC_WRAPPER_URL"):
+                    download.run(root / "worker.py", URL, root, 2)
+            self.assertEqual(list(root.iterdir()), [])
+
     def test_saved_track_survives_ack_and_existing_file_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
