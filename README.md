@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/samery-mark.jpg" width="132" height="132" alt="Samery’s red salamander mark">
+  <img src="assets/samery-mark-v2.jpg" width="132" height="132" alt="Samery’s red salamander mark">
 </p>
 
 <h1 align="center">Samery</h1>
@@ -7,16 +7,25 @@
 <p align="center"><strong>Apple Music downloads in verified FLAC.</strong></p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#usage">Usage</a> ·
   <a href="#live-verification">Live test results</a> ·
-  <a href="docs/SETUP.md">Setup</a>
+  <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/omidalighadr/samery-flac-showcase/actions/workflows/flac.yml"><img src="https://github.com/omidalighadr/samery-flac-showcase/actions/workflows/flac.yml/badge.svg" alt="FLAC checks"></a>
 </p>
 
-Samery is a command-line downloader for Apple Music songs, albums, and playlists. Its standalone Python engine preserves the source bit depth and sample rate, saves artwork and available lyrics, and resumes incomplete releases from verified files.
+Samery is a command-line downloader for Apple Music. Give it a song, album, or playlist link and it saves verified FLAC files at the source bit depth and sample rate. Each collection gets its own folder, with tracks saved in Apple Music order.
+
+## Features
+
+- **Apple Music links.** Download a single song or process a full album or playlist in its original order.
+- **Lossless audio.** Samery checks decoded audio samples, channel count, bit depth, and sample rate during conversion. Live downloads also check audio duration against Apple Music metadata.
+- **Artwork and lyrics.** Save track details and available artwork in the FLAC. Synchronized lyrics are saved as `lyrics.lrc` when available.
+- **Resumable downloads.** Repeat a download command after an interruption. Samery checks the saved files against their SHA-256 receipts and retries tracks that are missing or damaged.
+- **Offline tools.** Normalize a link, inspect a saved download, or convert an existing ALAC file without connecting to Apple Music.
 
 ## Live verification
 
@@ -30,9 +39,13 @@ On **December 10, 2026**, the Samery engine downloaded fresh Apple Music audio a
 
 Every delivered file size matched the corresponding FLAC on disk. [Read the verification notes and track order](docs/VERIFICATION.md).
 
-## Quick start
+## Requirements
 
-Install Python 3.12 or newer, plus FFmpeg and FFprobe on your `PATH`. Live downloads use your own Apple Music session and a compatible media service running locally. [Configure your local setup](docs/SETUP.md).
+- **Python 3.12 or newer** with virtual environment support.
+- **FFmpeg and FFprobe** available on your `PATH`.
+- **For live downloads**, an active Apple Music subscription, your own session cookie file in Netscape format, and a compatible local media service with playlist and sample ports. The service runs on the same machine and Samery connects to it over loopback. [See the setup guide](docs/SETUP.md).
+
+## Installation
 
 ```sh
 git clone https://github.com/omidalighadr/samery-flac-showcase.git
@@ -43,20 +56,98 @@ python -m pip install .
 samery-flac --version
 ```
 
+Run `. .venv/bin/activate` from the repository folder in each new terminal before using the command.
+
+## First download
+
+Start your local media service and set the path to your own Apple Music cookie file. The path below is a placeholder for a file on your machine. Keep the cookie file outside the repository.
+
 ```sh
+export SAMERY_APPLE_COOKIES="$HOME/path/to/private-session.txt"
 samery-flac check
+export APPLE_MUSIC_LINK='https://music.apple.com/us/song/1487862607'
 samery-flac download "$APPLE_MUSIC_LINK" --output ./downloads
 samery-flac status "$APPLE_MUSIC_LINK" --output ./downloads
 ```
 
-Set `APPLE_MUSIC_LINK` to a song, album, or playlist URL. An album link with `?i=TRACK_ID` selects one song. After an interruption, repeat the download command with the same link and output folder. Samery checks saved files against their SHA-256 receipts and retries tracks that are missing or damaged.
+`check` verifies the Apple Music session. The download also exercises the local service and verifies the audio.
+
+## Usage
+
+| Command | What it does |
+| --- | --- |
+| `samery-flac check` | Verify the Apple Music session |
+| `samery-flac link URL` | Validate a catalog link and strip tracking parameters |
+| `samery-flac download URL --output ./downloads` | Download and save FLAC tracks in order |
+| `samery-flac status URL --output ./downloads` | Check saved track integrity and progress offline |
+| `samery-flac convert source.m4a output.flac` | Convert and verify a local ALAC file offline |
+
+Use the full `https://music.apple.com/` link. An album link with `?i=TRACK_ID` selects one song. Pass the album URL without that parameter to download the whole album. Use the same `--output` folder when you check progress or resume.
+
+```sh
+samery-flac download 'https://music.apple.com/us/album/eden-original-motion-picture-soundtrack/1867475132' --output ./downloads
+samery-flac download 'https://music.apple.com/us/playlist/untitled-playlist/pl.31bae20bacde4795a483827e31e1138d' --output ./downloads
+```
+
+## Configuration
+
+Place global options before the command. Place `--output` and `--timeout` after the command they apply to.
+
+| Setting | Default | Scope |
+| --- | --- | --- |
+| `--cookies FILE` | `SAMERY_APPLE_COOKIES` | Path to your local Apple Music session file |
+| `--playlist-port PORT` | `20020` | Local media service playlist port |
+| `--sample-port PORT` | `10020` | Local media service sample port |
+| `--output DIR` | `~/Music/Samery Engine` | Output folder for `download` and `status` |
+| `--timeout SECONDS` | `600` | Time limit per track for `download` |
+
+```sh
+samery-flac --cookies "$HOME/path/to/private-session.txt" check
+samery-flac download "$APPLE_MUSIC_LINK" --output ./downloads --timeout 900
+```
+
+## Saved files and resuming
+
+Each job folder is named by link type, Apple Music storefront, and catalog ID. Inside it, `manifest.json` records the track list at the start of the job. Each numbered track folder contains `audio.flac`, `track.json` with the title, artist, source, quality, and checksum, and `lyrics.lrc` when synchronized lyrics are available.
+
+```text
+downloads/
+└── album-us-1867475132/
+    ├── manifest.json
+    └── 0001-<track-id>/
+        ├── audio.flac
+        └── track.json
+```
+
+Use a different output folder when you want to download the latest version of a playlist that has changed. Samery follows the order of the saved catalog on retries, processes each unique song once, and reports skipped unsupported catalog entries.
 
 ## FLAC integrity
 
-Samery compares decoded audio samples, channel count, bit depth, and sample rate before saving each FLAC. Live downloads also check the audio duration against Apple Music metadata. You can run the same lossless conversion check on a local ALAC file without connecting to Apple Music.
+Run the lossless conversion check on a local ALAC file without connecting to Apple Music.
 
 ```sh
 samery-flac convert sample-alac.m4a sample.flac
 ```
+
+Choose a destination filename that is available. The command keeps the source file and creates a separate verified FLAC.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| `samery-flac` or `ffmpeg` is unavailable | Activate the virtual environment and check that `ffmpeg` and `ffprobe` are on your `PATH`. |
+| Apple Music rejects the session | Check the subscription and refresh the local cookie file for that account. Run `samery-flac check` again. |
+| `check` passes, but downloads cannot access the local service | Confirm the service is running on the same machine and that the playlist and sample ports match its configuration. |
+| A track times out | Run the same command with the same URL and output folder. Already verified tracks are skipped. Try a higher per-track `--timeout` if the source is slow. |
+| Samery reports a missing saved job | Use the same source link and `--output` folder you used for `download`. |
+| A particular track has no usable lossless stream | ALAC availability varies by track and storefront. Samery reports the track failure and keeps the FLACs already verified. |
+
+## Verify the source locally
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The offline suite uses generated audio to exercise link parsing, ALAC container handling, and FLAC validation. The [live verification report](docs/VERIFICATION.md) records the separate tests with real Apple Music tracks and Telegram delivery.
 
 [Setup and commands](docs/SETUP.md) · [Verification](docs/VERIFICATION.md) · [Changelog](CHANGELOG.md)
