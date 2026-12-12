@@ -142,6 +142,7 @@ Choose a destination filename that is available. The command keeps the source fi
 | `check` passes, but downloads cannot access the local service | Confirm the service is running on the same machine and that the playlist and sample ports match its configuration. |
 | A track times out | Run the same command with the same URL and output folder. Already verified tracks are skipped. Try a higher per-track `--timeout` if the source is slow. |
 | Samery reports a missing saved job | Use the same source link and `--output` folder you used for `download`. |
+| Samery reports an invalid `manifest.json` | Start a new job in another output folder. The original folder still contains your saved tracks. |
 | A particular track has no usable lossless stream | ALAC availability varies by track and storefront. Samery reports the track failure and keeps the FLACs already verified. |
 
 ## Verify the source locally

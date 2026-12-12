@@ -36,7 +36,13 @@ Live ALAC playback uses an existing compatible local service. Samery connects on
 | `status URL --output ./downloads` | Verify the saved track count offline |
 | `convert source.m4a output.flac` | Convert and verify a local ALAC file offline |
 
-Each job has a `manifest.json` and one directory per track. Each finished track contains `audio.flac`, `track.json` and, when available, `lyrics.lrc`. A job keeps its original catalog order across retries. Use another output directory to fetch a refreshed playlist. To make another attempt after a timeout, rerun the download with the same link and output directory.
+Each job has a `manifest.json` and one directory per track. Each finished track contains `audio.flac`, `track.json` and, when available, `lyrics.lrc`. A job keeps its original catalog order across retries.
+
+## Check and resume a job
+
+Run `samery-flac status URL --output ./downloads` to count verified and remaining tracks. Use the same link and output directory as the original download. The check runs locally without a session cookie.
+
+After a timeout, rerun `download` with the same link and directory. Samery verifies saved tracks first and asks for a cookie file when it needs to fetch audio. To fetch a refreshed playlist or recover from a damaged `manifest.json`, start a new job in a separate output directory so you can keep the earlier files.
 
 The live worker supports the single-track fragmented ALAC layouts used by this local service. Apple Music playback availability and maximum quality vary by track and storefront. The worker reports an error for an unsupported layout or an incomplete stream.
 
