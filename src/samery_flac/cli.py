@@ -269,9 +269,10 @@ async def run(args: argparse.Namespace) -> int:
 
     errors = 0
     with job_lock(job):
-        worker = AppleWorker(args)
+        worker = None
         manifest = job / "manifest.json"
         if not manifest.exists():
+            worker = AppleWorker(args)
             with tempfile.TemporaryDirectory(dir=job, prefix=".catalog-") as staging:
                 plan = await asyncio.wait_for(get_catalog(worker, link, Path(staging)), timeout=120)
             write_json(manifest, {**plan, "source": link.url})
@@ -285,6 +286,8 @@ async def run(args: argparse.Namespace) -> int:
             if verified_track(folder):
                 print(f"[{position}/{len(tracks)}] Already verified · {title}", flush=True)
                 continue
+            if worker is None:
+                worker = AppleWorker(args)
             print(f"[{position}/{len(tracks)}] Resolving on Apple Music · {title}", flush=True)
             song = AppleLink(link.region, "song", track["id"])
             try:
