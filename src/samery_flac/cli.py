@@ -264,7 +264,10 @@ async def run(args: argparse.Namespace) -> int:
             verified_track(job / f"{position:04}-{track['id']}")
             for position, track in enumerate(plan["tracks"], 1)
         )
-        print(f"{saved}/{total} verified · {total - saved} remaining\n{job}")
+        if getattr(args, "json", False):
+            print(json.dumps({"verified": saved, "total": total, "remaining": total - saved}))
+        else:
+            print(f"{saved}/{total} verified · {total - saved} remaining\n{job}")
         return 0
 
     errors = 0
@@ -324,6 +327,8 @@ def main() -> int:
         action.add_argument("--output", default="~/Music/Samery Engine", help="Local library folder")
         if command == "download":
             action.add_argument("--timeout", type=int, default=600, help="Time limit per track in seconds")
+        else:
+            action.add_argument("--json", action="store_true", help="Print verified and remaining track counts as JSON")
     args = parser.parse_args()
     if getattr(args, "timeout", 1) < 1:
         parser.error("--timeout must be positive")

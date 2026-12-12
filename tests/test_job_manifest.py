@@ -1,9 +1,13 @@
+import argparse
+import asyncio
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from samery_flac.cli import EngineError, read_plan
+from samery_flac.cli import EngineError, read_plan, run
 
 
 class JobManifestTest(unittest.TestCase):
@@ -13,6 +17,18 @@ class JobManifestTest(unittest.TestCase):
             job = Path(directory)
             (job / "manifest.json").write_text(json.dumps(plan), encoding="utf-8")
             self.assertEqual(read_plan(job), plan)
+
+    def test_status_reports_json_counts_without_cookies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "song-us-123"
+            job.mkdir()
+            (job / "manifest.json").write_text('{"tracks": [{"id": "123"}]}', encoding="utf-8")
+            args = argparse.Namespace(
+                command="status", url="https://music.apple.com/us/song/123", output=directory, json=True
+            )
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(asyncio.run(run(args)), 0)
+            self.assertEqual(json.loads(output.getvalue()), {"verified": 0, "total": 1, "remaining": 1})
 
     def test_rejects_malformed_manifests(self):
         invalid_manifests = (
