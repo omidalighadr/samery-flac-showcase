@@ -46,6 +46,12 @@ After a timeout, rerun `download` with the same link and directory. Samery verif
 
 The live worker supports the single-track fragmented ALAC layouts used by this local service. Apple Music playback availability and maximum quality vary by track and storefront. The worker reports an error for an unsupported layout or an incomplete stream.
 
+### Read job status in a script
+
+Run `samery-flac status URL --output ./downloads --json` on `main` to print
+`verified`, `total`, and `remaining` as numbers. A saved job with unfinished
+tracks still reports successfully. Use the `remaining` field to check completion.
+
 ## Verify from source
 
 ```sh
