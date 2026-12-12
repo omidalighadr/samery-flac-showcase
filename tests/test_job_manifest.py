@@ -30,6 +30,29 @@ class JobManifestTest(unittest.TestCase):
                 self.assertEqual(asyncio.run(run(args)), 0)
             self.assertEqual(json.loads(output.getvalue()), {"verified": 0, "total": 1, "remaining": 1})
 
+    def test_conversion_rejects_existing_output_before_opening_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            destination = root / "existing.flac"
+            destination.write_bytes(b"existing")
+            args = argparse.Namespace(command="convert", source=str(root / "missing.m4a"),
+                                      destination=str(destination))
+            with self.assertRaisesRegex(EngineError, "destination already exists"):
+                asyncio.run(run(args))
+            self.assertEqual(destination.read_bytes(), b"existing")
+
+    def test_conversion_rejects_a_dangling_output_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            absent = root / "absent.flac"
+            destination = root / "destination.flac"
+            destination.symlink_to(absent)
+            args = argparse.Namespace(command="convert", source=str(root / "missing.m4a"),
+                                      destination=str(destination))
+            with self.assertRaisesRegex(EngineError, "destination already exists"):
+                asyncio.run(run(args))
+            self.assertFalse(absent.exists())
+
     def test_rejects_malformed_manifests(self):
         invalid_manifests = (
             '{"tracks":',

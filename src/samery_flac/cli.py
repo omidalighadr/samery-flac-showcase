@@ -240,9 +240,12 @@ async def run(args: argparse.Namespace) -> int:
         from .audio import to_flac
 
         source = Path(args.source).expanduser().resolve()
-        destination = Path(args.destination).expanduser().resolve()
+        target = Path(args.destination).expanduser()
+        destination = target.parent.resolve() / target.name
         if source.suffix.lower() not in {".m4a", ".mp4"} or destination.suffix.lower() != ".flac":
             raise EngineError("Use an ALAC M4A or MP4 source and a .flac destination.")
+        if destination.exists() or destination.is_symlink():
+            raise EngineError("The FLAC destination already exists. Choose another filename.")
         with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".samery-convert-") as temporary:
             local = Path(temporary) / "source.m4a"
             shutil.copyfile(source, local)
