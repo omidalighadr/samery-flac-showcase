@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/samery-mark-v2.jpg" width="132" height="132" alt="Samery’s red salamander mark">
+  <img src="assets/samery-logo-transparent.png" width="132" height="132" alt="Samery’s red salamander mark">
 </p>
 
 <h1 align="center">Samery</h1>
