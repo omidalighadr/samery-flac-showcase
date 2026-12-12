@@ -281,7 +281,7 @@ async def run(args: argparse.Namespace) -> int:
         if unsupported := plan.get("unsupported"):
             print(f"Apple Music skipped {unsupported} unsupported catalog entries.", flush=True)
         for position, track in enumerate(tracks, 1):
-            title = track["title"] or track["id"]
+            title = track.get("title") or track["id"]
             folder = job / f"{position:04}-{track['id']}"
             if verified_track(folder):
                 print(f"[{position}/{len(tracks)}] Already verified · {title}", flush=True)

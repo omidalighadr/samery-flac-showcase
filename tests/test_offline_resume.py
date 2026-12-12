@@ -19,7 +19,7 @@ class OfflineResumeTest(unittest.TestCase):
             audio = track / "audio.flac"
             audio.write_bytes(b"fLaC sample fixture")
             (job / "manifest.json").write_text(
-                json.dumps({"tracks": [{"id": "123", "title": "Fixture"}]}), encoding="utf-8"
+                json.dumps({"tracks": [{"id": "123"}]}), encoding="utf-8"
             )
             (track / "track.json").write_text(
                 json.dumps({"id": "123", "sha256": checksum(audio)}), encoding="utf-8"
@@ -29,6 +29,7 @@ class OfflineResumeTest(unittest.TestCase):
             )
             with redirect_stdout(StringIO()) as output:
                 self.assertEqual(asyncio.run(run(args)), 0)
+            self.assertIn("Already verified · 123", output.getvalue())
             self.assertIn("1/1 verified", output.getvalue())
 
             audio.write_bytes(b"changed fixture")
