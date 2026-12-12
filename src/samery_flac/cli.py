@@ -146,10 +146,19 @@ def job_lock(job: Path):
 
 
 def read_plan(job: Path) -> dict:
-    plan = json.loads((job / "manifest.json").read_text(encoding="utf-8"))
-    tracks = plan["tracks"]
-    if not tracks or len(tracks) > 2000 or any(not re.fullmatch(r"[0-9]+", row["id"]) for row in tracks):
-        raise EngineError("The saved track list is invalid.")
+    message = "The saved track list (manifest.json) is invalid. Use another output folder to start a new job."
+    try:
+        plan = json.loads((job / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise EngineError(message) from None
+
+    tracks = plan.get("tracks") if isinstance(plan, dict) else None
+    if not isinstance(tracks, list) or not 1 <= len(tracks) <= 2000:
+        raise EngineError(message)
+    for row in tracks:
+        track_id = row.get("id") if isinstance(row, dict) else None
+        if not isinstance(track_id, str) or not re.fullmatch(r"[0-9]+", track_id):
+            raise EngineError(message)
     return plan
 
 
