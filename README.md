@@ -133,6 +133,16 @@ samery-flac convert sample-alac.m4a sample.flac
 
 Choose a destination filename that is available. The command keeps the source file and creates a separate verified FLAC.
 
+### Check generated audio without an Apple Music session
+
+You can generate a brief ALAC file and verify conversion without using a
+catalog track or a session file. Run this in a fresh directory.
+
+```sh
+ffmpeg -f lavfi -i 'sine=frequency=440:duration=1' -c:a alac fixture.m4a
+samery-flac convert fixture.m4a fixture.flac
+```
+
 ## Troubleshooting
 
 | Symptom | What to check |
