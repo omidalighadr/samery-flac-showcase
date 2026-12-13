@@ -50,7 +50,14 @@ The live worker supports the single-track fragmented ALAC layouts used by this l
 
 Run `samery-flac status URL --output ./downloads --json` on `main` to print
 `verified`, `total`, and `remaining` as numbers. A saved job with unfinished
-tracks still reports successfully. Use the `remaining` field to check completion.
+tracks still reports successfully by default. Add `--require-complete` to
+distinguish a verified job (exit 0) from an incomplete one (exit 2).
+A missing or invalid saved job exits with code 1. The JSON report is still
+printed for incomplete jobs, so callers can log the remaining count.
+
+```sh
+samery-flac status "$APPLE_MUSIC_LINK" --output ./downloads --json --require-complete
+```
 
 ## Verify from source
 
