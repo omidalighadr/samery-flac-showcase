@@ -271,7 +271,7 @@ async def run(args: argparse.Namespace) -> int:
             print(json.dumps({"verified": saved, "total": total, "remaining": total - saved}))
         else:
             print(f"{saved}/{total} verified · {total - saved} remaining\n{job}")
-        return 0
+        return 2 if args.require_complete and saved != total else 0
 
     errors = 0
     with job_lock(job):
@@ -332,6 +332,7 @@ def main() -> int:
             action.add_argument("--timeout", type=int, default=600, help="Time limit per track in seconds")
         else:
             action.add_argument("--json", action="store_true", help="Print verified and remaining track counts as JSON")
+            action.add_argument("--require-complete", action="store_true", help="Exit 2 if any planned track is unverified")
     args = parser.parse_args()
     if getattr(args, "timeout", 1) < 1:
         parser.error("--timeout must be positive")

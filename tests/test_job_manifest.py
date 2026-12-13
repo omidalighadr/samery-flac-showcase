@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from samery_flac.cli import EngineError, read_plan, run
+from samery_flac.cli import EngineError, checksum, read_plan, run
 
 
 class JobManifestTest(unittest.TestCase):
@@ -24,11 +24,35 @@ class JobManifestTest(unittest.TestCase):
             job.mkdir()
             (job / "manifest.json").write_text('{"tracks": [{"id": "123"}]}', encoding="utf-8")
             args = argparse.Namespace(
-                command="status", url="https://music.apple.com/us/song/123", output=directory, json=True
+                command="status", url="https://music.apple.com/us/song/123",
+                output=directory, json=True, require_complete=False,
             )
             with redirect_stdout(StringIO()) as output:
                 self.assertEqual(asyncio.run(run(args)), 0)
             self.assertEqual(json.loads(output.getvalue()), {"verified": 0, "total": 1, "remaining": 1})
+
+    def test_status_uses_exit_code_two_for_incomplete_jobs_when_requested(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "song-us-123"
+            track = job / "0001-123"
+            track.mkdir(parents=True)
+            (job / "manifest.json").write_text('{"tracks": [{"id": "123"}]}', encoding="utf-8")
+            args = argparse.Namespace(
+                command="status", url="https://music.apple.com/us/song/123",
+                output=directory, json=True, require_complete=True,
+            )
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(asyncio.run(run(args)), 2)
+            self.assertEqual(json.loads(output.getvalue())["remaining"], 1)
+
+            audio = track / "audio.flac"
+            audio.write_bytes(b"fLaC sample fixture")
+            (track / "track.json").write_text(
+                json.dumps({"id": "123", "sha256": checksum(audio)}), encoding="utf-8"
+            )
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(asyncio.run(run(args)), 0)
+            self.assertEqual(json.loads(output.getvalue())["remaining"], 0)
 
     def test_conversion_rejects_existing_output_before_opening_source(self):
         with tempfile.TemporaryDirectory() as directory:
