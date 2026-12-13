@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from samery_flac.cli import EngineError, checksum, read_plan, run
 
@@ -76,6 +77,26 @@ class JobManifestTest(unittest.TestCase):
             with self.assertRaisesRegex(EngineError, "destination already exists"):
                 asyncio.run(run(args))
             self.assertFalse(absent.exists())
+
+    def test_conversion_preserves_output_created_while_encoding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.m4a"
+            source.write_bytes(b"input fixture")
+            destination = root / "output.flac"
+
+            def convert(staged_source, ffmpeg, ffprobe):
+                output = staged_source.with_suffix(".flac")
+                output.write_bytes(b"encoded fixture")
+                destination.write_bytes(b"another writer")
+                return output, {"bit_depth": 16, "sample_rate": 44100}
+
+            args = argparse.Namespace(command="convert", source=str(source), destination=str(destination))
+            with patch("samery_flac.audio.to_flac", side_effect=convert):
+                with self.assertRaisesRegex(EngineError, "destination already exists"):
+                    asyncio.run(run(args))
+            self.assertEqual(destination.read_bytes(), b"another writer")
+            self.assertEqual(list(root.glob(".samery-convert-*")), [])
 
     def test_rejects_malformed_manifests(self):
         invalid_manifests = (

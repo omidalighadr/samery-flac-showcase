@@ -250,7 +250,10 @@ async def run(args: argparse.Namespace) -> int:
             local = Path(temporary) / "source.m4a"
             shutil.copyfile(source, local)
             output, quality = to_flac(local, "ffmpeg", "ffprobe")
-            os.link(output, destination)
+            try:
+                os.link(output, destination)
+            except FileExistsError:
+                raise EngineError("The FLAC destination already exists. Choose another filename.") from None
         print(f"Verified FLAC · {quality['bit_depth']}-bit · {quality['sample_rate']} Hz\n{destination}")
         return 0
     link = AppleLink.parse(args.url)
