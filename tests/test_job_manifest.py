@@ -78,6 +78,19 @@ class JobManifestTest(unittest.TestCase):
                 asyncio.run(run(args))
             self.assertFalse(absent.exists())
 
+    def test_conversion_explains_missing_source_and_output_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "input.m4a"
+            destination = root / "missing-folder" / "output.flac"
+            args = argparse.Namespace(command="convert", source=str(source), destination=str(destination))
+            with self.assertRaisesRegex(EngineError, "ALAC source is missing"):
+                asyncio.run(run(args))
+            source.write_bytes(b"input fixture")
+            with self.assertRaisesRegex(EngineError, "output folder does not exist"):
+                asyncio.run(run(args))
+            self.assertFalse(destination.parent.exists())
+
     def test_conversion_preserves_output_created_while_encoding(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

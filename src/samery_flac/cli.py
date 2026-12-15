@@ -246,6 +246,10 @@ async def run(args: argparse.Namespace) -> int:
             raise EngineError("Use an ALAC M4A or MP4 source and a .flac destination.")
         if destination.exists() or destination.is_symlink():
             raise EngineError("The FLAC destination already exists. Choose another filename.")
+        if not source.is_file():
+            raise EngineError("The ALAC source is missing or is not a regular file. Check the input path.")
+        if not destination.parent.is_dir():
+            raise EngineError("The FLAC output folder does not exist. Choose an existing folder.")
         with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".samery-convert-") as temporary:
             local = Path(temporary) / "source.m4a"
             shutil.copyfile(source, local)
