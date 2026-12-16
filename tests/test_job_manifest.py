@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from samery_flac.cli import EngineError, checksum, read_plan, run
+from samery_flac.cli import EngineError, checksum, read_plan, run, verified_track
 
 
 class JobManifestTest(unittest.TestCase):
@@ -54,6 +54,15 @@ class JobManifestTest(unittest.TestCase):
             with redirect_stdout(StringIO()) as output:
                 self.assertEqual(asyncio.run(run(args)), 0)
             self.assertEqual(json.loads(output.getvalue())["remaining"], 0)
+
+    def test_receipt_requires_a_flac_header_even_if_the_checksum_matches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "0001-123"
+            folder.mkdir()
+            audio = folder / "audio.flac"
+            audio.write_bytes(b"not an audio file")
+            (folder / "track.json").write_text(json.dumps({"id": "123", "sha256": checksum(audio)}))
+            self.assertFalse(verified_track(folder))
 
     def test_conversion_rejects_existing_output_before_opening_source(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -170,8 +170,14 @@ def checksum(path: Path) -> str:
 def verified_track(folder: Path) -> bool:
     try:
         receipt = json.loads((folder / "track.json").read_text(encoding="utf-8"))
-        if receipt["id"] != folder.name.partition("-")[2] or checksum(folder / "audio.flac") != receipt["sha256"]:
+        if receipt["id"] != folder.name.partition("-")[2]:
             return False
+        with (folder / "audio.flac").open("rb") as audio:
+            if audio.read(4) != b"fLaC":
+                return False
+            audio.seek(0)
+            if hashlib.file_digest(audio, "sha256").hexdigest() != receipt["sha256"]:
+                return False
         lyric_hash = receipt.get("lyrics_sha256")
         return not lyric_hash or checksum(folder / "lyrics.lrc") == lyric_hash
     except (OSError, KeyError, TypeError, ValueError):
