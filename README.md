@@ -123,6 +123,20 @@ downloads/
 
 Use a different output folder when you want to download the latest version of a playlist that has changed. Samery follows the order of the saved catalog on retries, processes each unique song once, and reports skipped unsupported catalog entries.
 
+### Find the tracks that still need verification
+
+Use the same link and output folder as the original download. The detailed
+status report is available offline and lists each track position in order.
+Repeated tracks keep their separate positions.
+
+```bash
+samery-flac status "$album_url" --output "$library" --json --details --require-complete
+```
+
+Set `album_url` and `library` to the original link and output folder. Inspect
+the `tracks` array for entries whose `verified` field is `false`. Exit code
+`2` signals that at least one track still needs verification.
+
 ## FLAC integrity
 
 Run the lossless conversion check on a local ALAC file without connecting to Apple Music.
