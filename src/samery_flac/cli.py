@@ -263,7 +263,9 @@ async def run(args: argparse.Namespace) -> int:
         with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".samery-convert-") as temporary:
             local = Path(temporary) / "source.m4a"
             shutil.copyfile(source, local)
-            output, quality = to_flac(local, "ffmpeg", "ffprobe")
+            ffmpeg = getattr(args, "ffmpeg", "ffmpeg")
+            ffprobe = getattr(args, "ffprobe", "ffprobe")
+            output, quality = to_flac(local, ffmpeg, ffprobe)
             try:
                 os.link(output, destination)
             except FileExistsError:
@@ -349,6 +351,8 @@ def main() -> int:
     conversion = commands.add_parser("convert", help="Convert and verify a local ALAC file offline")
     conversion.add_argument("source")
     conversion.add_argument("destination")
+    conversion.add_argument("--ffmpeg", default="ffmpeg", metavar="PATH", help="FFmpeg executable name or path")
+    conversion.add_argument("--ffprobe", default="ffprobe", metavar="PATH", help="FFprobe executable name or path")
     for command in ("download", "status"):
         action = commands.add_parser(command)
         action.add_argument("url", help="Apple Music song, album, or playlist URL")

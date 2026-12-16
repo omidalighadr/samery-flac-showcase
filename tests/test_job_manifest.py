@@ -141,6 +141,25 @@ class JobManifestTest(unittest.TestCase):
                 asyncio.run(run(args))
             self.assertFalse(destination.parent.exists())
 
+    def test_offline_conversion_passes_custom_executable_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "input.m4a"
+            source.write_bytes(b"input fixture")
+            destination = root / "output.flac"
+
+            def convert(staged_source, ffmpeg, ffprobe):
+                self.assertEqual((ffmpeg, ffprobe), ("custom FFmpeg", "/tools/custom ffprobe"))
+                output = staged_source.with_suffix(".flac")
+                output.write_bytes(b"fLaC fixture")
+                return output, {"bit_depth": 16, "sample_rate": 44100}
+
+            args = argparse.Namespace(command="convert", source=str(source), destination=str(destination),
+                                      ffmpeg="custom FFmpeg", ffprobe="/tools/custom ffprobe")
+            with patch("samery_flac.audio.to_flac", side_effect=convert), redirect_stdout(StringIO()):
+                self.assertEqual(asyncio.run(run(args)), 0)
+            self.assertEqual(destination.read_bytes(), b"fLaC fixture")
+
     def test_conversion_preserves_output_created_while_encoding(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
