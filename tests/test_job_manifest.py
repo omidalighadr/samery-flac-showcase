@@ -64,6 +64,23 @@ class JobManifestTest(unittest.TestCase):
             (folder / "track.json").write_text(json.dumps({"id": "123", "sha256": checksum(audio)}))
             self.assertFalse(verified_track(folder))
 
+    def test_receipt_with_invalid_or_stale_lyrics_hash_is_not_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "0001-123"
+            folder.mkdir()
+            audio = folder / "audio.flac"
+            audio.write_bytes(b"fLaC sample fixture")
+            lyrics = folder / "lyrics.lrc"
+            lyrics.write_bytes(b"[00:00.00]Test line")
+            receipt = {"id": "123", "sha256": checksum(audio)}
+            for digest, expected in ((None, True), ("", False), ([], False), ("0" * 64, False),
+                                     (checksum(lyrics), True)):
+                with self.subTest(digest=digest):
+                    (folder / "track.json").write_text(
+                        json.dumps({**receipt, "lyrics_sha256": digest}), encoding="utf-8"
+                    )
+                    self.assertEqual(verified_track(folder), expected)
+
     def test_conversion_rejects_existing_output_before_opening_source(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -179,7 +179,11 @@ def verified_track(folder: Path) -> bool:
             if hashlib.file_digest(audio, "sha256").hexdigest() != receipt["sha256"]:
                 return False
         lyric_hash = receipt.get("lyrics_sha256")
-        return not lyric_hash or checksum(folder / "lyrics.lrc") == lyric_hash
+        return lyric_hash is None or (
+            isinstance(lyric_hash, str)
+            and re.fullmatch(r"[a-f0-9]{64}", lyric_hash) is not None
+            and checksum(folder / "lyrics.lrc") == lyric_hash
+        )
     except (OSError, KeyError, TypeError, ValueError):
         return False
 
