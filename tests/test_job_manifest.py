@@ -32,6 +32,30 @@ class JobManifestTest(unittest.TestCase):
                 self.assertEqual(asyncio.run(run(args)), 0)
             self.assertEqual(json.loads(output.getvalue()), {"verified": 0, "total": 1, "remaining": 1})
 
+    def test_status_details_preserve_order_and_distinguish_repeated_tracks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "album-us-123"
+            first = job / "0001-456"
+            first.mkdir(parents=True)
+            plan = {"tracks": [{"id": "456"}, {"id": "789"}, {"id": "456"}]}
+            (job / "manifest.json").write_text(json.dumps(plan), encoding="utf-8")
+            audio = first / "audio.flac"
+            audio.write_bytes(b"fLaC sample fixture")
+            (first / "track.json").write_text(
+                json.dumps({"id": "456", "sha256": checksum(audio)}), encoding="utf-8"
+            )
+            args = argparse.Namespace(command="status", url="https://music.apple.com/us/album/123",
+                                      output=directory, json=True, details=True, require_complete=True)
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(asyncio.run(run(args)), 2)
+            report = json.loads(output.getvalue())
+            self.assertEqual(report["remaining"], 2)
+            self.assertEqual(report["tracks"], [
+                {"position": 1, "id": "456", "verified": True},
+                {"position": 2, "id": "789", "verified": False},
+                {"position": 3, "id": "456", "verified": False},
+            ])
+
     def test_status_uses_exit_code_two_for_incomplete_jobs_when_requested(self):
         with tempfile.TemporaryDirectory() as directory:
             job = Path(directory) / "song-us-123"

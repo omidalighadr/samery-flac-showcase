@@ -280,12 +280,20 @@ async def run(args: argparse.Namespace) -> int:
             raise EngineError("Samery has no saved job for this link in that folder.")
         plan = read_plan(job)
         total = len(plan["tracks"])
-        saved = sum(
-            verified_track(job / f"{position:04}-{track['id']}")
+        results = [
+            {
+                "position": position,
+                "id": track["id"],
+                "verified": verified_track(job / f"{position:04}-{track['id']}"),
+            }
             for position, track in enumerate(plan["tracks"], 1)
-        )
+        ]
+        saved = sum(row["verified"] for row in results)
         if getattr(args, "json", False):
-            print(json.dumps({"verified": saved, "total": total, "remaining": total - saved}))
+            report: dict[str, int | list[dict]] = {"verified": saved, "total": total, "remaining": total - saved}
+            if getattr(args, "details", False):
+                report["tracks"] = results
+            print(json.dumps(report))
         else:
             print(f"{saved}/{total} verified · {total - saved} remaining\n{job}")
         return 2 if args.require_complete and saved != total else 0
@@ -349,8 +357,14 @@ def main() -> int:
             action.add_argument("--timeout", type=int, default=600, help="Time limit per track in seconds")
         else:
             action.add_argument("--json", action="store_true", help="Print verified and remaining track counts as JSON")
+            action.add_argument(
+                "--details", action="store_true",
+                help="Include each track's position, ID, and verification state in JSON",
+            )
             action.add_argument("--require-complete", action="store_true", help="Exit 2 if any planned track is unverified")
     args = parser.parse_args()
+    if getattr(args, "details", False) and not args.json:
+        parser.error("--details requires --json")
     if getattr(args, "timeout", 1) < 1:
         parser.error("--timeout must be positive")
     if not all(1 <= port <= 65535 for port in (args.playlist_port, args.sample_port)):
