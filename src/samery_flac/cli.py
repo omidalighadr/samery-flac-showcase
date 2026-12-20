@@ -145,7 +145,7 @@ def job_lock(job: Path):
         yield
 
 
-def read_plan(job: Path) -> dict:
+def read_plan(job: Path, link: AppleLink | None = None) -> dict:
     message = "The saved track list (manifest.json) is invalid. Use another output folder to start a new job."
     try:
         plan = json.loads((job / "manifest.json").read_text(encoding="utf-8"))
@@ -158,6 +158,16 @@ def read_plan(job: Path) -> dict:
     for row in tracks:
         track_id = row.get("id") if isinstance(row, dict) else None
         if not isinstance(track_id, str) or not re.fullmatch(r"[0-9]+", track_id):
+            raise EngineError(message)
+    if link is not None:
+        if "source" in plan:
+            source = plan["source"]
+            try:
+                if not isinstance(source, str) or AppleLink.parse(source) != link:
+                    raise ValueError
+            except ValueError:
+                raise EngineError(message) from None
+        if link.kind == "song" and (len(tracks) != 1 or tracks[0]["id"] != link.identifier):
             raise EngineError(message)
     return plan
 
@@ -280,7 +290,7 @@ async def run(args: argparse.Namespace) -> int:
     if args.command == "status":
         if not (job / "manifest.json").exists():
             raise EngineError("Samery has no saved job for this link in that folder.")
-        plan = read_plan(job)
+        plan = read_plan(job, link)
         total = len(plan["tracks"])
         results = [
             {
@@ -309,7 +319,7 @@ async def run(args: argparse.Namespace) -> int:
             with tempfile.TemporaryDirectory(dir=job, prefix=".catalog-") as staging:
                 plan = await asyncio.wait_for(get_catalog(worker, link, Path(staging)), timeout=120)
             write_json(manifest, {**plan, "source": link.url})
-        plan = read_plan(job)
+        plan = read_plan(job, link)
         tracks = plan["tracks"]
         if unsupported := plan.get("unsupported"):
             print(f"Apple Music skipped {unsupported} unsupported catalog entries.", flush=True)

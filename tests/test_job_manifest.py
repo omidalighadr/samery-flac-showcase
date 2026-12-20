@@ -79,6 +79,59 @@ class JobManifestTest(unittest.TestCase):
                 self.assertEqual(asyncio.run(run(args)), 0)
             self.assertEqual(json.loads(output.getvalue())["remaining"], 0)
 
+    def test_status_and_resume_reject_a_manifest_from_another_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "album-us-123"
+            job.mkdir()
+            manifest = job / "manifest.json"
+            args = argparse.Namespace(
+                command="status", url="https://music.apple.com/us/album/123",
+                output=directory, json=True, require_complete=False,
+            )
+            for source in ("https://music.apple.com/us/album/999",
+                           "https://music.apple.com/gb/album/123", None):
+                content = json.dumps({"source": source, "tracks": [{"id": "456"}]})
+                manifest.write_text(content, encoding="utf-8")
+                for command in ("status", "download"):
+                    with self.subTest(source=source, command=command), patch(
+                        "samery_flac.cli.AppleWorker", side_effect=AssertionError("Worker must stay offline")
+                    ) as worker:
+                        args.command = command
+                        with self.assertRaisesRegex(EngineError, "manifest.json"):
+                            asyncio.run(run(args))
+                        worker.assert_not_called()
+                        self.assertEqual(manifest.read_text(encoding="utf-8"), content)
+
+    def test_song_job_rejects_an_unrelated_or_multiple_track_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "song-us-123"
+            job.mkdir()
+            manifest = job / "manifest.json"
+            args = argparse.Namespace(
+                command="status", url="https://music.apple.com/us/song/123",
+                output=directory, json=True, require_complete=False,
+            )
+            for tracks in ([{"id": "456"}], [{"id": "123"}, {"id": "123"}]):
+                with self.subTest(tracks=tracks):
+                    manifest.write_text(json.dumps({"tracks": tracks}), encoding="utf-8")
+                    with self.assertRaisesRegex(EngineError, "manifest.json"):
+                        asyncio.run(run(args))
+
+    def test_status_accepts_a_saved_source_with_an_equivalent_apple_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "song-us-123"
+            job.mkdir()
+            plan = {"source": "https://music.apple.com/us/album/example/789?i=123",
+                    "tracks": [{"id": "123"}]}
+            (job / "manifest.json").write_text(json.dumps(plan), encoding="utf-8")
+            args = argparse.Namespace(
+                command="status", url="https://music.apple.com/us/song/123",
+                output=directory, json=True, require_complete=False,
+            )
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(asyncio.run(run(args)), 0)
+            self.assertEqual(json.loads(output.getvalue())["total"], 1)
+
     def test_receipt_requires_a_flac_header_even_if_the_checksum_matches(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory) / "0001-123"
