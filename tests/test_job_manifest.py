@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from samery_flac.cli import EngineError, checksum, read_plan, run, verified_track
 
@@ -131,6 +131,16 @@ class JobManifestTest(unittest.TestCase):
             with redirect_stdout(StringIO()) as output:
                 self.assertEqual(asyncio.run(run(args)), 0)
             self.assertEqual(json.loads(output.getvalue())["total"], 1)
+
+    def test_invalid_fresh_catalog_does_not_leave_a_poisoned_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = argparse.Namespace(command="download", url="https://music.apple.com/us/album/123",
+                                      output=directory, timeout=60)
+            with patch("samery_flac.cli.AppleWorker"), patch(
+                "samery_flac.cli.get_catalog", AsyncMock(return_value={"tracks": []})
+            ), self.assertRaisesRegex(EngineError, "invalid track list"):
+                asyncio.run(run(args))
+            self.assertFalse((Path(directory) / "album-us-123" / "manifest.json").exists())
 
     def test_receipt_requires_a_flac_header_even_if_the_checksum_matches(self):
         with tempfile.TemporaryDirectory() as directory:

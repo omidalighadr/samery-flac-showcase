@@ -152,6 +152,10 @@ def read_plan(job: Path, link: AppleLink | None = None) -> dict:
     except (OSError, ValueError):
         raise EngineError(message) from None
 
+    return validate_plan(plan, link, message)
+
+
+def validate_plan(plan, link: AppleLink | None, message: str) -> dict:
     tracks = plan.get("tracks") if isinstance(plan, dict) else None
     if not isinstance(tracks, list) or not 1 <= len(tracks) <= 2000:
         raise EngineError(message)
@@ -318,7 +322,9 @@ async def run(args: argparse.Namespace) -> int:
             worker = AppleWorker(args)
             with tempfile.TemporaryDirectory(dir=job, prefix=".catalog-") as staging:
                 plan = await asyncio.wait_for(get_catalog(worker, link, Path(staging)), timeout=120)
-            write_json(manifest, {**plan, "source": link.url})
+            candidate = {**plan, "source": link.url}
+            validate_plan(candidate, link, "Apple Music returned an invalid track list. Run the command again.")
+            write_json(manifest, candidate)
         plan = read_plan(job, link)
         tracks = plan["tracks"]
         if unsupported := plan.get("unsupported"):
