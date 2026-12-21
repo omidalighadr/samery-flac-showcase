@@ -157,6 +157,16 @@ ffmpeg -f lavfi -i 'sine=frequency=440:duration=1' -c:a alac fixture.m4a
 samery-flac convert fixture.m4a fixture.flac
 ```
 
+### List only unfinished tracks
+
+On `main`, add `--remaining-only` to a detailed JSON status report to
+list unfinished track positions and IDs. The totals still describe the
+whole saved job:
+
+```sh
+samery-flac status "$album_url" --output "$library" --json --details --remaining-only
+```
+
 ## Troubleshooting
 
 | Symptom | What to check |

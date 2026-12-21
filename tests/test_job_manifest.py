@@ -142,6 +142,23 @@ class JobManifestTest(unittest.TestCase):
                 asyncio.run(run(args))
             self.assertFalse((Path(directory) / "album-us-123" / "manifest.json").exists())
 
+    def test_status_can_filter_details_without_changing_collection_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "album-us-123"
+            track = job / "0001-456"
+            track.mkdir(parents=True)
+            (job / "manifest.json").write_text(json.dumps({"tracks": [{"id": "456"}, {"id": "789"}]}))
+            audio = track / "audio.flac"
+            audio.write_bytes(b"fLaC sample fixture")
+            (track / "track.json").write_text(json.dumps({"id": "456", "sha256": checksum(audio)}))
+            args = argparse.Namespace(command="status", url="https://music.apple.com/us/album/123",
+                                      output=directory, json=True, details=True, remaining_only=True,
+                                      require_complete=True)
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(asyncio.run(run(args)), 2)
+            self.assertEqual(json.loads(out.getvalue()), {"verified": 1, "total": 2, "remaining": 1,
+                "tracks": [{"position": 2, "id": "789", "verified": False}]})
+
     def test_receipt_requires_a_flac_header_even_if_the_checksum_matches(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory) / "0001-123"

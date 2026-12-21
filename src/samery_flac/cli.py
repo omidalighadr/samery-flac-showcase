@@ -308,7 +308,7 @@ async def run(args: argparse.Namespace) -> int:
         if getattr(args, "json", False):
             report: dict[str, int | list[dict]] = {"verified": saved, "total": total, "remaining": total - saved}
             if getattr(args, "details", False):
-                report["tracks"] = results
+                report["tracks"] = [row for row in results if not row["verified"]] if getattr(args, "remaining_only", False) else results
             print(json.dumps(report))
         else:
             print(f"{saved}/{total} verified · {total - saved} remaining\n{job}")
@@ -381,10 +381,13 @@ def main() -> int:
                 "--details", action="store_true",
                 help="Include each track's position, ID, and verification state in JSON",
             )
+            action.add_argument("--remaining-only", action="store_true", help="List only unverified tracks in detailed JSON")
             action.add_argument("--require-complete", action="store_true", help="Exit 2 if any planned track is unverified")
     args = parser.parse_args()
     if getattr(args, "details", False) and not args.json:
         parser.error("--details requires --json")
+    if getattr(args, "remaining_only", False) and not args.details:
+        parser.error("--remaining-only requires --details and --json")
     if getattr(args, "timeout", 1) < 1:
         parser.error("--timeout must be positive")
     if not all(1 <= port <= 65535 for port in (args.playlist_port, args.sample_port)):
