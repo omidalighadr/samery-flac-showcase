@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import subprocess
 
@@ -34,6 +35,9 @@ def pcm_hash(path: Path, ffmpeg: str) -> bytes:
             "-nostdin",
             "-v",
             "error",
+            "-xerror",
+            "-err_detect",
+            "explode",
             "-i",
             str(path),
             "-map",
@@ -50,7 +54,12 @@ def pcm_hash(path: Path, ffmpeg: str) -> bytes:
         check=True,
         timeout=180,
     )
-    return result.stdout.strip()
+    digest = result.stdout.strip()
+    if not re.fullmatch(rb"SHA256=[0-9a-fA-F]{64}", digest):
+        raise ValueError("Unexpected decoded PCM hash")
+    if digest.lower() == b"sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855":
+        raise ValueError("No audio samples were decoded")
+    return digest
 
 
 def to_flac(path: Path, ffmpeg: str, ffprobe: str) -> tuple[Path, dict]:

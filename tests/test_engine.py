@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from samery_flac.audio import pcm_hash, to_flac
 from samery_flac.cli import AppleLink
@@ -18,6 +19,15 @@ class LinksTest(unittest.TestCase):
     def test_unrelated_hosts_are_rejected(self):
         with self.assertRaises(ValueError):
             AppleLink.parse("https://music.apple.com.example.org/us/song/100")
+
+
+class AudioHashTest(unittest.TestCase):
+    def test_invalid_and_empty_pcm_hashes_are_rejected(self):
+        for digest in (b"malformed", b"SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"):
+            with self.subTest(digest=digest), patch("samery_flac.audio.subprocess.run") as process:
+                process.return_value.stdout = digest
+                with self.assertRaises(ValueError):
+                    pcm_hash(Path("fixture.m4a"), "ffmpeg")
 
 
 class FragmentTableTest(unittest.TestCase):
