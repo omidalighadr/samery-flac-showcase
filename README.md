@@ -161,7 +161,7 @@ samery-flac convert fixture.m4a fixture.flac
 
 On `main`, add `--remaining-only` to a detailed JSON status report to
 list unfinished track positions and IDs. The totals still describe the
-whole saved job:
+whole saved job. Add `--titles` when you also want the saved track names in the report:
 
 ```sh
 samery-flac status "$album_url" --output "$library" --json --details --remaining-only

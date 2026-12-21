@@ -304,6 +304,10 @@ async def run(args: argparse.Namespace) -> int:
             }
             for position, track in enumerate(plan["tracks"], 1)
         ]
+        if getattr(args, "titles", False):
+            for row, track in zip(results, plan["tracks"]):
+                title = track.get("title")
+                row["title"] = title if isinstance(title, str) else ""
         saved = sum(row["verified"] for row in results)
         if getattr(args, "json", False):
             report: dict[str, int | list[dict]] = {"verified": saved, "total": total, "remaining": total - saved}
@@ -382,12 +386,15 @@ def main() -> int:
                 help="Include each track's position, ID, and verification state in JSON",
             )
             action.add_argument("--remaining-only", action="store_true", help="List only unverified tracks in detailed JSON")
+            action.add_argument("--titles", action="store_true", help="Include saved track titles in detailed JSON")
             action.add_argument("--require-complete", action="store_true", help="Exit 2 if any planned track is unverified")
     args = parser.parse_args()
     if getattr(args, "details", False) and not args.json:
         parser.error("--details requires --json")
     if getattr(args, "remaining_only", False) and not args.details:
         parser.error("--remaining-only requires --details and --json")
+    if getattr(args, "titles", False) and not args.details:
+        parser.error("--titles requires --details and --json")
     if getattr(args, "timeout", 1) < 1:
         parser.error("--timeout must be positive")
     if not all(1 <= port <= 65535 for port in (args.playlist_port, args.sample_port)):

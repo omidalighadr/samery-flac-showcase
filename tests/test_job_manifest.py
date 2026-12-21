@@ -159,6 +159,19 @@ class JobManifestTest(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue()), {"verified": 1, "total": 2, "remaining": 1,
                 "tracks": [{"position": 2, "id": "789", "verified": False}]})
 
+    def test_status_can_include_saved_titles_without_a_catalog_request(self):
+        with tempfile.TemporaryDirectory() as directory:
+            job = Path(directory) / "album-us-123"
+            job.mkdir()
+            (job / "manifest.json").write_text(json.dumps({"tracks": [{"id": "456", "title": "First"}, {"id": "789"}]}))
+            args = argparse.Namespace(command="status", url="https://music.apple.com/us/album/123",
+                                      output=directory, json=True, details=True, titles=True,
+                                      require_complete=False)
+            with redirect_stdout(StringIO()) as out, patch("samery_flac.cli.AppleWorker") as worker:
+                self.assertEqual(asyncio.run(run(args)), 0)
+            worker.assert_not_called()
+            self.assertEqual([row["title"] for row in json.loads(out.getvalue())["tracks"]], ["First", ""])
+
     def test_receipt_requires_a_flac_header_even_if_the_checksum_matches(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory) / "0001-123"
