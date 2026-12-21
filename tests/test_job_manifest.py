@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from samery_flac.cli import EngineError, checksum, read_plan, run, verified_track
+from samery_flac.cli import AppleLink, EngineError, checksum, read_plan, run, verified_track
 
 
 class JobManifestTest(unittest.TestCase):
@@ -171,6 +171,23 @@ class JobManifestTest(unittest.TestCase):
                 self.assertEqual(asyncio.run(run(args)), 0)
             worker.assert_not_called()
             self.assertEqual([row["title"] for row in json.loads(out.getvalue())["tracks"]], ["First", ""])
+
+    def test_receipt_source_must_identify_the_expected_song_when_present(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "0001-123"
+            folder.mkdir()
+            audio = folder / "audio.flac"
+            audio.write_bytes(b"fLaC sample fixture")
+            link = AppleLink("us", "song", "123")
+            receipt = {"id": "123", "sha256": checksum(audio)}
+            for source, expected in ((None, False), ("https://music.apple.com/us/song/999", False),
+                                      ("https://music.apple.com/gb/song/123", False),
+                                      ("https://music.apple.com/us/song/123", True)):
+                with self.subTest(source=source):
+                    (folder / "track.json").write_text(json.dumps({**receipt, "source": source}))
+                    self.assertEqual(verified_track(folder, link), expected)
+            (folder / "track.json").write_text(json.dumps(receipt))
+            self.assertTrue(verified_track(folder, link))
 
     def test_receipt_requires_a_flac_header_even_if_the_checksum_matches(self):
         with tempfile.TemporaryDirectory() as directory:

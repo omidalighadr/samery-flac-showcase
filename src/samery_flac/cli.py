@@ -181,11 +181,20 @@ def checksum(path: Path) -> str:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def verified_track(folder: Path) -> bool:
+def verified_track(folder: Path, expected_link: AppleLink | None = None) -> bool:
     try:
         receipt = json.loads((folder / "track.json").read_text(encoding="utf-8"))
         if receipt["id"] != folder.name.partition("-")[2]:
             return False
+        if "source" in receipt:
+            source = receipt["source"]
+            if not isinstance(source, str):
+                return False
+            link = AppleLink.parse(source)
+            if link.kind != "song" or link.identifier != receipt["id"]:
+                return False
+            if expected_link is not None and link != expected_link:
+                return False
         with (folder / "audio.flac").open("rb") as audio:
             if audio.read(4) != b"fLaC":
                 return False
@@ -300,7 +309,9 @@ async def run(args: argparse.Namespace) -> int:
             {
                 "position": position,
                 "id": track["id"],
-                "verified": verified_track(job / f"{position:04}-{track['id']}"),
+                "verified": verified_track(
+                    job / f"{position:04}-{track['id']}", AppleLink(link.region, "song", track["id"])
+                ),
             }
             for position, track in enumerate(plan["tracks"], 1)
         ]
@@ -336,13 +347,13 @@ async def run(args: argparse.Namespace) -> int:
         for position, track in enumerate(tracks, 1):
             title = track.get("title") or track["id"]
             folder = job / f"{position:04}-{track['id']}"
-            if verified_track(folder):
+            song = AppleLink(link.region, "song", track["id"])
+            if verified_track(folder, song):
                 print(f"[{position}/{len(tracks)}] Already verified · {title}", flush=True)
                 continue
             if worker is None:
                 worker = AppleWorker(args)
             print(f"[{position}/{len(tracks)}] Resolving on Apple Music · {title}", flush=True)
-            song = AppleLink(link.region, "song", track["id"])
             try:
                 with tempfile.TemporaryDirectory(dir=job, prefix=".track-") as staging:
                     await asyncio.wait_for(download_track(worker, song, folder, Path(staging)), timeout=args.timeout)
